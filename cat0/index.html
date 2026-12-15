@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html data-page-node-id="62UbxGDGH8bIEyKZhu4RBJ" lang="zh-CN">
-<head data-page-node-id="6IWo2jl3rn20plwrt0MHyE">
-<script data-page-node-id="4Z4B3aD1Yu5ndYSVMoeR8V" src="/page/page_comm/inject.js"></script>
-<meta data-page-node-id="hxqK3EaUw7JN9fAQv3sYhw" charset="UTF-8">
-<meta data-page-node-id="61vZWR3EcIcyasG4A7qU4h" content="width=device-width, initial-scale=1.0" name="viewport">
-<title data-page-node-id="ky7HqyL4jlk6X9P6Fl6ah3" data-pnid-children="CzdBbBYmbPplCEDSUdgIQx">喵星造物所 · 创造你的小猫</title>
-<style data-page-node-id="v687Bv9djFekRrBRfezZ5N" data-pnid-children="LEhCKhzEnolWYoUiBMXlvt">
+<html data-page-node-id="IqwN3D1RKsnXZzbqYPaMFe" lang="zh-CN">
+<head data-page-node-id="2n0IpmXaqFAP6fsazjkE4V">
+<script data-page-node-id="NFQbOrrtD66qYMHU674jVs" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="tIiv55kxWjvC70lcGbbiOp" charset="UTF-8">
+<meta data-page-node-id="AMZ79QuHAqz8AfTreVvLbi" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="KBpY6LFr7uhtd9eLwQUS90" data-pnid-children="PzknUopoAHKD8S5bSgeMoL">喵星造物所 · 创造你的小猫</title>
+<style data-page-node-id="XfymcfV9pl6ES8JYuRavmu" data-pnid-children="U8p2SvFOCJ6V1107K2klwR">
   :root{
     --bg:#fff7f0; --card:#ffffff; --ink:#3d3033; --muted:#97878a;
     --line:#f0e3dc; --accent:#ff8a70; --accent-soft:#fff0ea;
@@ -84,7 +84,13 @@
   .room-styles .tile .art svg{height:46px}
   .room-styles .tile b{font-size:13px}
   .room-styles .tile span{display:none}
-  @media(max-height:748px){.room-styles{gap:5px}.room-styles .tile .art svg{height:32px}.room-styles .tile b{font-size:12px;line-height:1.15}.room-styles .tile{padding:2px 1px}}
+  /* 矮屏：格子别被压扁（压缩时 art 只剩 6px 高，缩略图整个看不见）。
+     让网格按内容自然高度排、整屏改为可滚动；奶瓶/红十字这类缩略图 26px 也还认得出。 */
+  @media(max-height:748px){.room-styles{gap:5px;flex:none;grid-auto-rows:auto}.room-styles .tile{min-height:42px}.room-styles .tile .art svg{height:26px}.room-styles .tile b{font-size:11.5px;line-height:1.1}.room-styles .tile{padding:2px 1px}}
+  /* 矮屏别把两个勾选框顶出可视区：700 以下先把这行说明收起来
+     （房间身份的解释挪到勾选框 title 里，桌面端悬停可看），660 以下再把格子收紧一档 */
+  @media(max-height:700px){.room-hint{display:none}}
+  @media(max-height:660px){.room-styles{gap:4px}.room-styles .tile{min-height:38px}.room-styles .tile .art svg{height:22px}.room-styles .tile b{font-size:11px;line-height:1.05}}
   @media(min-height:960px){.room-styles .tile .art svg{height:58px}}
 
   .name-box{display:flex;gap:8px;margin-top:8px;flex:none}
@@ -164,10 +170,13 @@
   .fam-cat svg{width:38px;height:38px;flex:none;display:block}
   .fam-cat .cn{min-width:0;width:100%;display:flex;justify-content:center}
   .fam-cat .cn b{font-size:11px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-  .fam-cat .bg{position:absolute;top:-4px;right:-3px;font-size:9px;line-height:1.5;background:var(--gold);color:#fff;border-radius:99px;padding:0 2.5px;white-space:nowrap}
+  /* 右上角状态徽章（🤒🤰💞💕🐣）：原来 9px 太小看不清，放大到 12px 并加白描边，压在头像角上也不糊 */
+  /* 右上角状态徽章（🤒🤰💞💕🐣）：原来 9px 太小看不清，放大到 13px；
+     底色也从金色换成白底金边——彩色 emoji 压在金色上会糊成一团，白底才认得出是什么 */
+  .fam-cat .bg{position:absolute;top:-7px;right:-5px;z-index:2;font-size:13px;line-height:1.3;background:#fff;color:#8a5a12;border:1.5px solid #f2d08a;border-radius:99px;padding:1px 5px;white-space:nowrap;box-shadow:0 1px 3px rgba(150,110,20,.22)}
   /* 选中的编号：①②只标在真正被选中的那两只上，一眼看清「选中」和「正在查看」是两回事 */
-  .pick-no{position:absolute;top:-5px;left:-4px;z-index:2;width:15px;height:15px;border-radius:50%;background:var(--gold);color:#fff;font-size:10px;font-weight:900;line-height:15px;text-align:center;box-shadow:0 1px 3px rgba(150,110,20,.3)}
-  .fam-full .pick-no{width:18px;height:18px;line-height:18px;font-size:11.5px;top:-5px;left:-5px}
+  .pick-no{position:absolute;top:-7px;left:-6px;z-index:3;width:21px;height:21px;border-radius:50%;background:var(--gold);color:#fff;font-size:12.5px;font-weight:900;line-height:21px;text-align:center;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(150,110,20,.3)}
+  .fam-full .pick-no{width:23px;height:23px;line-height:23px;font-size:13px;top:-7px;left:-7px}
   .fam-more{border:1.5px dashed #ffc3b2;background:var(--accent-soft);color:var(--accent);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit;font-weight:800;font-size:10.5px;min-width:0;padding:2px 1px}
   .fam-more i{font-size:14px;line-height:1;font-style:normal}
   .fam-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
@@ -391,6 +400,9 @@
   /* 医务室墙上的红十字：中间圆盘里的猫头一张一张轮播（每张 2 秒，一轮 8 秒） */
   .cl-face{opacity:0;animation:clFaceK 8s linear infinite}
   @keyframes clFaceK{0%{opacity:1}22%{opacity:1}26%{opacity:0}95%{opacity:0}100%{opacity:1}}
+  /* 育猫房墙上的奶瓶牌：那颗心轻轻跳，静着的牌子也有点活气 */
+  .nurse-heart{transform-box:fill-box;transform-origin:50% 50%;animation:nurseBeat 2.8s ease-in-out infinite}
+  @keyframes nurseBeat{0%,100%{transform:scale(1)}42%{transform:scale(1.12)}68%{transform:scale(1.03)}}
   .sparkle{animation:twinkle 1.8s ease-in-out infinite}
   @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
   .wiggle{animation:wiggle .5s ease-in-out}
@@ -512,7 +524,7 @@
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#3d3033;color:#fff;padding:12px 22px;border-radius:99px;font-size:16px;font-weight:700;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
   .toast.show{opacity:1}
   /* ---------- 串门提示：页面顶部正中，淡入 → 停留 → 淡出 ---------- */
-  .room-notice{position:fixed;left:50%;top:12px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:210;pointer-events:none;max-width:min(560px,92vw)}
+  .room-notice{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:210;pointer-events:none;max-width:min(560px,92vw)}
   .rn-item{background:rgba(255,255,255,.94);border:1px solid var(--line);color:#6d5c60;font-size:13.5px;font-weight:700;line-height:1.35;padding:7px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(120,90,90,.16);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:rnIn .45s ease-out both}
   .rn-item.out{animation:rnOut .6s ease-in forwards}
   /* 长文案（比如「XX 和 XX 生宝宝了，宝宝叫「XX」」）：放宽成圆角两行，不截断名字 */
@@ -949,52 +961,52 @@
   }
 </style>
 </head>
-<body data-page-node-id="uoBXmarXOzfbrMpaUcayEl">
-<div data-page-node-id="8TC8x9OxacgM0Lh4QoXVhj" class="app">
-  <header data-page-node-id="68IH2hNzzXHszS53dCx3mo" class="top">
-    <div data-page-node-id="lQSQOtj6JMhBFjftAcDhpu" class="brand">
-      <div data-page-node-id="aVq7rlygL645SpFVpBAIcZ" class="brand-mark" id="brandMark" title="喵星造物所">
-        <div data-page-node-id="RySzOdsaNu5ri0Ir2rujSK" class="brand-face" id="brandFace"></div>
+<body data-page-node-id="XsohW5bKW0GKzzjMKbBRml">
+<div data-page-node-id="r6bn6qyoDKG5Cc1aJmkFxg" class="app">
+  <header data-page-node-id="BQlWUmFjxkbHrZv0CMbQjI" class="top">
+    <div data-page-node-id="KQzClP1RZFHk8yk4omf3vv" class="brand">
+      <div data-page-node-id="GGgciQEROPMupt8IrpVy86" class="brand-mark" id="brandMark" title="喵星造物所">
+        <div data-page-node-id="jVDVV3MUVTicr90xCNjt2t" class="brand-face" id="brandFace"></div>
       </div>
-      <div data-page-node-id="0S0zSTCRVJqM3NcvzXYOX5"><h1 data-page-node-id="VjPdqBxtudqvWVPWIHeRJh"><!--pnid:mrkfDpvkegsWarMVTz0x5h-->喵星造物所</h1><p data-page-node-id="x6MGsWvjSDFTm1YyrMLWfe"><!--pnid:NzRNWBya1FoTa2tURPf7oD-->一步步创造属于你的小猫</p></div>
+      <div data-page-node-id="KYnoKJNGN32xQQ6GhEu6zB"><h1 data-page-node-id="0Onhzvb9PcqZdzOSjQoUo0"><!--pnid:lefNXTb4jM1LGgA2k65XWT-->喵星造物所</h1><p data-page-node-id="NT1Le1WM52dH1CsJiH94XY"><!--pnid:KQBxRfyYTaXYWOx67UaVXM-->一步步创造属于你的小猫</p></div>
     </div>
-    <div data-page-node-id="eoNwQo0e45i2uz8noXZ4bB" class="top-right">
-      <button data-page-node-id="fegt1RQNSQ7CEsap8PAZzl" aria-label="福利院" class="bin-btn empty" id="binBtn" title="福利院：被送走的猫都住在这里，可以接回家">
-        <span data-page-node-id="3VrrrAJlNhGk4dLPOiJ196" class="bin-icon"><!--pnid:CgFCr0bm5SmyRYIJwJvZ2L-->🏡</span><span data-page-node-id="xEJQT7TCERQ5AFDrdr8yyn" class="bin-n" id="binNum"><!--pnid:rp2BZMJT3X97kwzFrpWPE9-->0</span><small data-page-node-id="WUsnfJk5Ckd45Ov47SMoKk"><!--pnid:Tm4t3Kd0u8eQBYMoSmSST7-->福利院</small>
+    <div data-page-node-id="PRsUFyYivXuaD9ZS0gtqjv" class="top-right">
+      <button data-page-node-id="3rGkqcSAU6awdOVCiQYNZk" aria-label="福利院" class="bin-btn empty" id="binBtn" title="福利院：被送走的猫都住在这里，可以接回家">
+        <span data-page-node-id="y5uhuw1mWNdYWov6axVf8T" class="bin-icon"><!--pnid:V4htkT64aPUumFBAZVW5W0-->🏡</span><span data-page-node-id="yIyZSKBdYx9bqY7Oa6Mckx" class="bin-n" id="binNum"><!--pnid:CJTbRgjl3kgokXFFPwcDWF-->0</span><small data-page-node-id="UJBQe4aNq15Y9VPdfPIsnQ"><!--pnid:wRmfd7XaUyr9sl2knXAQYO-->福利院</small>
       </button>
-      <div data-page-node-id="qvKxIDkqU7Dt5rZtjT4cai" class="coins" title="购买家具用品的积分币">
-        <span data-page-node-id="Oiu4hlCGe3z2O6oTy6bciM" class="coin-icon"><!--pnid:eL488gETOf7ld9JoVhKvIG-->币</span><span data-page-node-id="zOC9wCwxroArBJLmktJrXC" id="coinNum"><!--pnid:ot7OG8heVbWOWa8ww5xUp5-->300</span><small data-page-node-id="JOns60PhKGEfW8wt5L4iUi"><!--pnid:4N0UM2keJ6qqkJWJz3ZIAm-->积分币</small>
+      <div data-page-node-id="G9walL1QsHJ9UKRcENdMPX" class="coins" title="购买家具用品的积分币">
+        <span data-page-node-id="nLrSxvDvVUwITD7R7EVSwP" class="coin-icon"><!--pnid:JFfBuuryRFmzhHHM0CFBnD-->币</span><span data-page-node-id="gmQ4u6qfjmAmFnbCUhUfB0" id="coinNum"><!--pnid:SxcEJti7ML9cEvmTXocfMf-->300</span><small data-page-node-id="UNQhK5Y2bUmUKFnnEQek0u"><!--pnid:3sY1NyQFHZ8DKdunLiHWDQ-->积分币</small>
       </div>
-      <button data-page-node-id="c70FYywJcwC8zsfzW9Dk4d" aria-label="重新创造" class="reset-x" id="resetX" title="重新创造"><!--pnid:RababQpTJqql1MYYuJ5mwt-->✕</button>
+      <button data-page-node-id="qf5HlJMBH8L9x5AyNuWSLu" aria-label="重新创造" class="reset-x" id="resetX" title="重新创造"><!--pnid:IAbfzlvyXCPUHgXY1gpHxp-->✕</button>
     </div>
   </header>
 
-  <div data-page-node-id="tq9kP11M0kGQbGytQW2FVB" id="wizard">
-    <div data-page-node-id="50rqHZ0Qt2ZuhbGGn8ZyvL" class="progress" id="progress"></div>
-    <div data-page-node-id="MK8DwbF6Rt1KdZ2nDrwqVD" class="progress-line"><i data-page-node-id="QzrRHjbeeRS9vuHKLtSFtF" id="bar"></i></div>
-    <div data-page-node-id="Q6X9OEVchOQhLVYfK4CeNc" class="wizard-body">
-      <section data-page-node-id="CxSNhXfXs10sUX848sLysB" class="panel"><div data-page-node-id="3muTzcPNPO337NtImkYuIl" id="stepContent"></div></section>
-      <section data-page-node-id="EssXGCn7zZTkobJxdTQ0Ju" class="panel preview">
-        <div data-page-node-id="ait1CgkeDfzY4icECfJ3II" class="preview-head"><b data-page-node-id="m7C6T1c6MubwZfl5ikqWyj" id="previewTitle"><!--pnid:pkuznHTa8eZ3EBUfZq99Bm-->你的小猫</b><span data-page-node-id="1Y3ea3qNlvnL4lAOgmquBv" id="previewBadge"><!--pnid:OOnwAz1Gf1ImccASMtkbvp-->实时预览</span></div>
-        <div data-page-node-id="zR2UCfiTfIl7kXiMchUMCL" class="stage" id="stage"></div>
-        <div data-page-node-id="yqx783miTpM3KXpBmzSWFl" class="cat-info" id="catInfo"></div>
-        <div data-page-node-id="JigVqy7BogsXHPaHBzm4UJ" id="activitySlot"></div>
+  <div data-page-node-id="wDRaJU3ukiRTmxLNrU7Hzb" id="wizard">
+    <div data-page-node-id="wf5za27Sv1va3FzntIAOYr" class="progress" id="progress"></div>
+    <div data-page-node-id="v00ZaUpiIpJgwnv0ykFZh9" class="progress-line"><i data-page-node-id="EzLP2Vp9P9Wlaa6vm6N0jZ" id="bar"></i></div>
+    <div data-page-node-id="eVbcqaP8mkgHMIbunARhe6" class="wizard-body">
+      <section data-page-node-id="QalvXhXbyfA8JgA8hVpjFF" class="panel"><div data-page-node-id="GUAtIyztG7ThNbHjRH2beP" id="stepContent"></div></section>
+      <section data-page-node-id="VV6BioIx7MgB3I5Tw0jNOc" class="panel preview">
+        <div data-page-node-id="z2MN10A5oxSu4vVPNa88PY" class="preview-head"><b data-page-node-id="n175xXg5dTGBVqY0018bJN" id="previewTitle"><!--pnid:urDBJStww1W2g4GUog4Vo3-->你的小猫</b><span data-page-node-id="AqiIl0fJ5wkXfZN8el2Z6T" id="previewBadge"><!--pnid:EDdKcO4NnkZvNRRXO5nwKS-->实时预览</span></div>
+        <div data-page-node-id="0NJyTszK9VLN5fLZraIvdI" class="stage" id="stage"></div>
+        <div data-page-node-id="pQymSCOT9TrckOJxrslpQj" class="cat-info" id="catInfo"></div>
+        <div data-page-node-id="FRWRct9OCjJIEONLduCtBS" id="activitySlot"></div>
       </section>
     </div>
-    <footer data-page-node-id="zPFGK8Rg25u20tv2TKVXZO" class="nav">
-      <button data-page-node-id="wZAeCeM7SR3vnPNJS9vWgF" class="btn ghost" id="backBtn"><!--pnid:YSUR3GA5acZDnaGvYx7rgu-->← 上一步</button>
-      <span data-page-node-id="bcRPDx2rDOYXRZk7FMaI39" class="nav-note" id="navNote"></span>
-      <div data-page-node-id="Ea1rizb8fuujcOxvBl1ycR" style="display:flex; gap:8px; align-items:center">
-        <button data-page-node-id="wSP9Gom1jKjoXAQrkDT37M" class="btn gold" id="finishNowBtn" title="跳过剩余步骤，直接回到房间"><!--pnid:qNYNXoYF4ZPtMqBr2t49ld-->直接生成 ✦</button>
-        <button data-page-node-id="2CA5L7cBfkVDcGwigeszO2" class="btn primary" id="nextBtn"><!--pnid:3ngO0b9dtsWrtzjhMAYbfR-->下一步 →</button>
+    <footer data-page-node-id="S9jRE32KLgBN68En31Q7Tj" class="nav">
+      <button data-page-node-id="tyv8VX3Lj6TTGd94uNlxlf" class="btn ghost" id="backBtn"><!--pnid:EpTdw58Xapga7bH9SCXDfF-->← 上一步</button>
+      <span data-page-node-id="Ig6ZwgVboWJt3NVFeShIVh" class="nav-note" id="navNote"></span>
+      <div data-page-node-id="QaoszWN2qeltYAJ6tkPLZA" style="display:flex; gap:8px; align-items:center">
+        <button data-page-node-id="4g6bE3HQ40VkuW3XVnLXiv" class="btn gold" id="finishNowBtn" title="跳过剩余步骤，直接回到房间"><!--pnid:BweUqaDMNZjI1kSlK9diup-->直接生成 ✦</button>
+        <button data-page-node-id="ZPBYqZ61uACoqfhQNAw0EP" class="btn primary" id="nextBtn"><!--pnid:jIxQrCs3CM9rZWOik0WT4y-->下一步 →</button>
       </div>
     </footer>
   </div>
 
-  <div data-page-node-id="g0n56YlzWaWSUu69iN2VuC" id="finish"></div>
+  <div data-page-node-id="Z5HuAkN7RoXUwsjOpon3Va" id="finish"></div>
 </div>
 
-<script data-page-node-id="xQUrnRmMuOBDM80BvJmW24" data-pnid-children="5b0oxCk96PR3nrXm4XW4Wb">
+<script data-page-node-id="3aQVY8OZnMcJClW00eJQ9w" data-pnid-children="j1volDW7f8PvjlDohVIVur">
 /* ==================== 数据 ==================== */
 const STORE_KEY='meow_studio_v3';
 const BREEDS=[
@@ -1159,6 +1171,13 @@ function freeRoomFor(preferId,baby){
   }
   return null;
 }
+/* 新生儿优先住育猫房：挑有空位、且最空的那一间（同空位随机，别全挤进同一间） */
+function nurseRoomForBaby(){
+  const list=state.rooms.filter(r=>r.nurse&&roomCats(r.id)<ROOM_MAX);
+  if(!list.length)return null;
+  const m=Math.min.apply(null,list.map(r=>roomCats(r.id)));
+  return pickRandom(list.filter(r=>roomCats(r.id)===m));
+}
 /* 这间房是不是育猫房（宝宝专属） */
 const isNurseRoom=id=>{const r=state.rooms.find(x=>x.id===id);return !!(r&&r.nurse);};
 /* 这间房是不是医务室（病猫串门进来就痊愈） */
@@ -1175,7 +1194,9 @@ const STORE_VER=4;
 /* ==================== 串门节奏 ====================
    一「天」按窗外昼夜一轮算（DN_DUR 秒 = 8 分钟，和 windowSky 的动画保持一致）。
    猫住进一个屋子至少待 1~2 天（8~16 分钟）才会想换地方；到了时间也不是立刻走，
-   每个 tick 只有 1/30 的机会出发（平均再等 5 分钟），所以不会频繁来回串。 */
+   每个 tick 只有 1/30 的机会出发（平均再等 5 分钟），所以不会频繁来回串。
+   三个例外（系数见 tryRoam 上方）：医务室住一半时间、出门机会翻倍；
+   宝宝猫待在育猫房或妈妈那间房时，出门机会减半。 */
 const ROOM_DAY_MS=480*1000;
 const ROOM_STAY_MIN=1,ROOM_STAY_MAX=2;
 const ROOM_MOVE_CHANCE=1/30;
@@ -1186,10 +1207,10 @@ function initRoomTimer(c){
 }
 /* ==================== 宝宝成长 ====================
    宝宝有两张「毕业证」，先到先得：
-   · 时间：出生后 2 个猫日（2 × 8 分钟 = 16 分钟）
+   · 时间：出生后 4 个猫日（4 × 8 分钟 = 32 分钟）
    · 照顾：摸摸头 / 做猫饭 / 梳毛节奏三选三（同一种照顾只算一次，防止连点摸头刷成长）
    老存档里已经是宝宝但没有到期时间的，从读档那一刻重新倒计时，不会一更新全家同时成年。 */
-const BABY_MS=2*ROOM_DAY_MS;
+const BABY_MS=4*ROOM_DAY_MS;
 const BABY_CARE=3;
 function initBaby(c){
   if(!c||!c.isBaby)return c;
@@ -1339,12 +1360,15 @@ function makeKidCat(mom,dad,roomId){
   initBaby(kid);
   return kid;
 }
-/* 接生：床位或家族上限不满足就返回 null，调用方过一会儿再试 */
+/* 接生：床位或家族上限不满足就返回 null，调用方过一会儿再试
+   落点顺序：① 有育猫房就先进育猫房（最空的那间）② 没有育猫房 / 都满了 → 妈妈的房间
+   ③ 妈妈那屋也满了 → 任意还有空位的房间。宝宝搬不进育猫房以外？不，宝宝哪间都能住。 */
 function deliverKid(mom){
   if(!mom||!mom.pregnant)return null;
   if(state.cats.length>=CAT_MAX)return null;
   const dad=state.cats.find(x=>x.id===mom.pregnantBy)||null;
-  const room=freeRoomFor(mom.room,true);
+  const nurse=nurseRoomForBaby();
+  const room=nurse?nurse.id:freeRoomFor(mom.room,true);
   if(!room)return null;
   const kid=makeKidCat(mom,dad,room);
   mom.pregnant=false;mom.pregnantBy=null;mom.stageAt=0;
@@ -1532,17 +1556,21 @@ function toast(msg){let t=document.getElementById('toast');if(!t){t=document.cre
 function roomNotice(msg){
   let host=document.getElementById('roomNotice');
   if(!host){host=document.createElement('div');host.id='roomNotice';host.className='room-notice';document.body.appendChild(host);}
-  /* 贴在顶部工具栏（标题栏 + 房间标签栏）下方，别压住标题、金币和房间名 */
-  const bar=document.getElementById('roomBar');
-  const hb=document.querySelector('header.top');
-  const anchor=bar&&bar.getBoundingClientRect().height?bar:hb;
-  const topY=Math.max(12,Math.round((anchor?anchor.getBoundingClientRect().bottom:34)+6));
-  host.style.top=topY+'px';
+  /* 固定贴在屏幕最顶端（.room-notice 的 top 在 CSS 里）：之前按房间栏底边定位，
+     一条两条还能忍，三条叠下来就把房间栏和房间上沿压住了。顶端这一带本来就是
+     标题栏中间的空白，pointer-events:none 也保证点按能穿过去，不挡任何按钮。 */
+  host.style.top='';
   const item=document.createElement('div');item.className='rn-item';item.textContent=msg;
   /* 长文案放宽成两行，免得「宝宝叫「XX」」被省略号吃掉 */
   if(msg.length>24)item.classList.add('wide');
   host.appendChild(item);
-  while(host.children.length>3)host.removeChild(host.firstChild);
+  /* 从屏幕顶端往下只到房间栏上沿这一小段（约 50~62px）：
+     多出来的老提示会让整叠往下长、又盖住房间栏和房间，所以按实际高度裁——
+     能放下几条就留几条，最少留最新这一条（它本身再高也只压住房间栏上沿）。 */
+  const bar=document.getElementById('roomBar');
+  const limitTop=bar?Math.round(bar.getBoundingClientRect().top):0;
+  const cap=limitTop>0?(host.getBoundingClientRect().bottom>limitTop-2?1:3):3;
+  while(host.children.length>cap)host.removeChild(host.firstChild);
   setTimeout(()=>{item.classList.add('out');setTimeout(()=>item.remove(),650);},3400);
 }
 /* 页内对话框：预览面板里 prompt/confirm 会被静默拦截，所以一律用自己画的弹窗 */
@@ -1698,6 +1726,9 @@ function resetFlow(){
 let roomPage=0,roomQuery='';
 let famAllPage=0,famAllQuery='';
 let roomAllPage=0,roomAllQuery='';
+/* 「所有房间」里的两个筛选：只看医务室 / 只看育猫房。
+   一间房不可能同时是这两种，所以两个框互斥（勾一个自动放开另一个） */
+let roomAllNurseOnly=false,roomAllClinicOnly=false;
 let binPage=0;
 const ROOM_PAGE_SIZE=5,FAM_ALL_PAGE=12,BIN_PAGE=5,ROOM_ALL_PAGE=8;
 const pgDis=v=>v?'disabled':'';
@@ -1718,7 +1749,9 @@ function roomListFiltered(){
 }
 function roomAllListFiltered(){
   const q=roomAllQuery.trim().toLowerCase();
-  return state.rooms.filter(r=>nameMatch(r.name,q));
+  return state.rooms.filter(r=>nameMatch(r.name,q)
+    &&(!roomAllNurseOnly||!!r.nurse)
+    &&(!roomAllClinicOnly||!!r.clinic));
 }
 /* 搜索框右侧的「一键清空」：有内容才出现，点一下清空并把焦点还给输入框 */
 function searchClear(key,val){
@@ -2017,12 +2050,25 @@ function pawBeans(x,y,b,o){
   return `<g transform="translate(${x} ${y})"><g fill="${L.fill}"><ellipse cx="0" cy="3" rx="19" ry="15"/><circle cx="-12" cy="-9" r="6.6"/><circle cx="-4" cy="-13" r="6.6"/><circle cx="4" cy="-13" r="6.6"/><circle cx="12" cy="-9" r="6.6"/></g>`+
     `<g fill="${pad}"><ellipse cx="0" cy="6" rx="8.5" ry="6.5"/><circle cx="-11" cy="-6" r="3.6"/><circle cx="-4" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="11" cy="-6" r="3.6"/></g></g>`;
 }
-/* 混血：两亲品种不同时，在身体和脸上叠加另一亲的毛色斑块 */
-function mixPatch(o,part){
+/* 混血：两亲品种不同时，在身体和脸上叠加另一亲的毛色斑块
+   斑块坐标是按「正面站姿」量出来的（catSVG 的坐标系）。侧身跑、睡觉的猫身体
+   完全不在那个位置，照搬就会在肚皮底下糊出一块肉色斑 —— 看起来像多长了一只爪。
+   所以按姿势分开：front（正面 / 背影，两者骨架一致）、run（侧身跑）、sleep（侧睡）。 */
+function mixPatch(o,part,view){
   if(!o.mixed||!Array.isArray(o.mixed)||o.mixed.length<2)return '';
   const bs=o.mixed.map(id=>BREEDS.find(b=>b.id===id)||BREEDS[0]);
   if(bs[0].id===bs[1].id)return '';
-  const other=bs[1];
+  const other=bs[1],v=view||'front';
+  if(v==='run'){
+    /* 侧身猫：头在右、身子的背线在 y=130~150，浅色肚皮在 y=198 附近（后画的）
+       斑块只放在「肩背」这一块，避开肚皮高光和眼睛 */
+    if(part==='head')return `<path d="M 252 118 q 18 -10 30 6 q -2 20 -20 20 q -16 -8 -10 -26Z" fill="${other.base}" opacity=".88"/><path d="M 257 130 q 8 -7 13 -9" stroke="${other.dark}" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+    return `<path d="M 140 148 q 30 -14 54 4 q -2 24 -24 26 q -30 2 -38 -12 q -4 -10 8 -18Z" fill="${other.base}" opacity=".9"/><path d="M 149 156 q 16 5 22 15" stroke="${other.dark}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+  }
+  if(v==='sleep'){
+    /* 侧睡的猫：背线在 y≈250、身子压在 242~336，斑块放在后腰，别越出背线 */
+    return `<path d="M 198 268 q 32 -14 54 8 q -6 32 -40 30 q -24 -14 -14 -38Z" fill="${other.base}" opacity=".9"/><path d="M 208 280 q 14 6 20 17" stroke="${other.dark}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+  }
   if(part==='head')return `<path d="M 214 112 q 26 6 20 34 q -24 8 -36 -16 q 2 -18 16 -18Z" fill="${other.base}" opacity=".88"/><path d="M 218 122 l -6 -14 M 232 126 l -2 -14" stroke="${other.dark}" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
   return `<path d="M 206 232 q 34 -10 44 28 q -8 38 -46 30 q -20 -28 2 -58Z" fill="${other.base}" opacity=".9"/><path d="M 214 246 q 16 8 22 22" stroke="${other.dark}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>`;
 }
@@ -2240,7 +2286,7 @@ function runCatSVG(o){
         ${leg('sleg-b','M 132 202 Q 114 220 106 236',104,240,false)}
         <path d="${bodyD}" fill="url(#${U}b)" stroke="${sh}" stroke-width="1.6" stroke-opacity=".4"/>
         ${fuzz(bodyD,b.base,6,.55,3.4)}
-        ${spot}${stripe}${mixPatch(o,'body')}
+        ${spot}${stripe}${mixPatch(o,'body','run')}
         <ellipse cx="178" cy="198" rx="70" ry="26" fill="${lt}" opacity=".6"/>
         <path d="M 112 142 q 60 -14 120 -2" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".12" fill="none"/>
         ${leg('sleg-c','M 230 200 Q 250 216 258 234',258,239,true)}
@@ -2263,7 +2309,7 @@ function runCatSVG(o){
           <path d="${headD}" fill="url(#${U}h)" stroke="${sh}" stroke-width="1.6" stroke-opacity=".4"/>
           ${fuzz(headD,b.base,6,.55,3.4)}
           ${b.pattern==='calico'?`<path d="M 252 118 q 18 -14 34 -4 q -8 18 -28 16Z" fill="${b.orange}"/>`:''}
-          ${mixPatch(o,'head')}
+          ${mixPatch(o,'head','run')}
           <ellipse cx="300" cy="137" rx="14.5" ry="17" fill="#fffdf9" stroke="#3a2b2e" stroke-width="2.4"/>
           <circle cx="302" cy="138" r="12" fill="url(#${gid})" stroke="${mixHex(col.c2,'#000000',.5)}" stroke-width="1.2"/>
           <ellipse cx="302.5" cy="138" rx="4.2" ry="9.5" fill="#1e1518"/>
@@ -2294,7 +2340,7 @@ function sleepingCatSVG(o){
       <path d="M 306 252 Q 302 228 280 240" stroke="${dk}" stroke-width="22" stroke-linecap="round" fill="none" opacity=".38"/>
       <path d="${bodyD}" fill="url(#${U}b)" stroke="${sh}" stroke-width="1.6" stroke-opacity=".4"/>
       ${fuzz(bodyD,b.base,6,.55,3.4)}
-      ${mixPatch(o,'body')}
+      ${mixPatch(o,'body','sleep')}
       <g stroke="${mixHex(b.base,b.dark,.34)}" stroke-width="2.4" stroke-linecap="round" opacity=".22" fill="none"><path d="M 190 262 q 8 8 8 20"/><path d="M 214 258 q 8 9 8 20"/><path d="M 240 262 q 7 8 7 18"/><path d="M 266 268 q 6 8 5 16"/></g>
       <path d="M 156 258 q 46 -10 96 0" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".12" fill="none"/>
       <g class="ear-l"><path d="M 70 252 L 65 212 L 100 236 Z" fill="${b.base}" stroke="${sh}" stroke-width="2" stroke-opacity=".8"/><path d="M 75 244 L 72 222 L 92 236 Z" fill="url(#${U}e)"/></g>
@@ -2797,6 +2843,29 @@ function clinicCrossArt(uid){
     <circle r="27" fill="none" stroke="#efb3ae" stroke-width="2.4"/>
   </g>`;
 }
+/* 育猫房墙上的「奶瓶牌」：和医务室的红十字挂在同一个位置、同样的挂法，
+   但一眼就能区分——粉边圆角牌 + 一只奶瓶 + 三只从小到大的爪印（宝宝在长大）+ 一颗轻轻跳的心 */
+function nurseSignArt(uid){
+  const paw=(x,y,s,rot,c)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" fill="${c}"><ellipse cx="0" cy="3.4" rx="6.4" ry="5.2"/><circle cx="-5.6" cy="-4.2" r="2.7"/><circle cx="0" cy="-6.6" r="2.7"/><circle cx="5.6" cy="-4.2" r="2.7"/></g>`;
+  return `<g transform="translate(150 180)">
+    <rect x="-78" y="-84" width="156" height="168" rx="22" fill="#fffaf5" stroke="#f1c4b9" stroke-width="3"/>
+    <rect x="-66" y="-72" width="132" height="144" rx="16" fill="none" stroke="#f8d9d1" stroke-width="2" stroke-dasharray="8 7"/>
+    <circle cx="-63" cy="-69" r="3.4" fill="#dcb4a8"/><circle cx="63" cy="-69" r="3.4" fill="#dcb4a8"/>
+    <g transform="translate(-8 -4) rotate(-9)">
+      <path d="M -9 -52 q 0 -17 9 -17 q 9 0 9 17Z" fill="#ffe3ea" stroke="#eeb6c0" stroke-width="2.2"/>
+      <rect x="-15" y="-54" width="30" height="11" rx="5" fill="#ffd3dd" stroke="#eeb6c0" stroke-width="2"/>
+      <rect x="-12" y="-44" width="24" height="9" rx="3" fill="#fffdfb" stroke="#e6c9bd" stroke-width="2"/>
+      <rect x="-23" y="-36" width="46" height="70" rx="9" fill="#ffffff" stroke="#e6c9bd" stroke-width="2.4"/>
+      <path d="M -21 2 h 42 v 22 q 0 9 -9 9 h -24 q -9 0 -9 -9Z" fill="#f7dfc2"/>
+      <path d="M -21 2 h 42" stroke="#eccfae" stroke-width="1.6"/>
+      <g stroke="#eed3c2" stroke-width="2" stroke-linecap="round"><path d="M 6 -26 h 10"/><path d="M 6 -15 h 10"/><path d="M 6 -4 h 10"/></g>
+      <path d="M -14 -28 q -3 22 -1 44" stroke="#fdf2e9" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </g>
+    ${paw(-50,52,1.05,-14,'#f7bcb0')}${paw(-26,66,1.35,-6,'#f2a49a')}${paw(2,74,1.7,5,'#ea8a80')}
+    <g class="nurse-heart"><path d="M 46 -32 c 5 -8 17 -4 17 5 c 0 8 -9 13 -17 18 c -8 -5 -17 -10 -17 -18 c 0 -9 12 -13 17 -5Z" fill="#f2808f" opacity=".92"/></g>
+    <g fill="#f3c48a" opacity=".85"><path d="M 52 34 l 3 6.2 l 6.2 3 l -6.2 3 l -3 6.2 l -3 -6.2 l -6.2 -3 l 6.2 -3Z"/><path d="M -58 -36 l 2.3 4.8 l 4.8 2.3 l -4.8 2.3 l -2.3 4.8 l -2.3 -4.8 l -4.8 -2.3 l 4.8 -2.3Z"/></g>
+  </g>`;
+}
 function roomSVG(){
   const r=ROOMS.find(x=>x.id===state.room)||ROOMS[0];
   const has=id=>state.items.includes(id);
@@ -2809,6 +2878,9 @@ function roomSVG(){
   /* 医务室：墙上挂红十字（中间轮播猫头），取消医务室就自动消失 */
   const clinicOn=!!(curRoom()&&curRoom().clinic);
   const clinicArt=clinicOn?clinicCrossArt(fu):'';
+  /* 育猫房：墙上挂奶瓶牌；两者互斥，同一时刻只会出现一块 */
+  const nurseOn=!!(curRoom()&&curRoom().nurse);
+  const nurseArt=nurseOn?nurseSignArt(fu):'';
 
   /* 每件家具独立绘制、独立摆放（不再连成一体）；绘制顺序固定，后面的盖住前面的 */
   let furniture='';
@@ -2846,7 +2918,7 @@ function roomSVG(){
     return `<svg viewBox="0 0 1280 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="猫咪打架">
       <defs><linearGradient id="${wgU}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${r.wall}"/><stop offset="1" stop-color="${r.wall2}"/></linearGradient>${furnDefs(fu)}</defs>
       <rect width="1280" height="402" fill="url(#${wgU})"/><rect y="390" width="1280" height="12" fill="${r.wall2}" opacity=".92"/><rect y="402" width="1280" height="198" fill="${r.floor}"/>
-      ${clinicArt}${windowArt}${furniture}${restSVG}${fighter(a,'a')}${fighter(b,'b')}${stars}
+      ${clinicArt}${nurseArt}${windowArt}${furniture}${restSVG}${fighter(a,'a')}${fighter(b,'b')}${stars}
       <text x="28" y="52" font-size="28" font-weight="800" fill="${r.accent}">${escapeHtml((a&&a.name)||'小猫')} VS ${escapeHtml((b&&b.name)||'小猫')}</text>
     </svg>`;
   }
@@ -2975,7 +3047,7 @@ function roomSVG(){
     <rect y="402" width="1280" height="198" fill="${r.floor}"/>
     <rect y="402" width="1280" height="198" fill="url(#fg_${fu})"/>
     <g stroke="${r.floor}" stroke-width="2" opacity=".5"><path d="M 0 432 h 1280 M 0 470 h 1280 M 0 540 h 1280 M 120 402 l -35 198 M 380 402 l -16 198 M 660 402 l 20 198 M 980 402 l -20 198"/></g>
-    ${clinicArt}${windowArt}
+    ${clinicArt}${nurseArt}${windowArt}
     ${furniture}${behind}${othersSVG}
     ${mainGroup}
     ${front}${special}
@@ -3153,7 +3225,12 @@ function colorArt(col){
   return `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="25" fill="${col.c1}" stroke="#5b4746" stroke-width="3"/><circle cx="35" cy="35" r="10" fill="#2e2528"/><circle cx="27" cy="27" r="7" fill="#fff" opacity=".9"/></svg>`;
 }
 const PERSON_ART={lively:`<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="26" fill="#ffe0a8"/><circle cx="26" cy="28" r="3" fill="#5b4746"/><circle cx="44" cy="28" r="3" fill="#5b4746"/><path d="M 20 40 q 15 22 30 0" stroke="#8a6a4a" stroke-width="3" fill="none"/></svg>`,lazy:`<svg viewBox="0 0 70 70"><circle cx="32" cy="40" r="22" fill="#d8d0ec"/><text x="46" y="22" font-size="20" font-weight="800" fill="#9b8bb5">z</text></svg>`,aloof:`<svg viewBox="0 0 70 70"><circle cx="35" cy="36" r="25" fill="#cfd8e0"/><path d="M 20 30 l 12 4 M 50 30 l -12 4" stroke="#5b4746" stroke-width="3"/></svg>`,clingy:`<svg viewBox="0 0 70 70"><path d="M 35 56 C 10 40 14 18 28 20 q 7 1 7 9 q 0 -8 7 -9 C 56 18 60 40 35 56Z" fill="#ff9cae"/></svg>`,curious:`<svg viewBox="0 0 70 70"><circle cx="35" cy="38" r="22" fill="#d9eccd"/><circle cx="27" cy="34" r="4" fill="#5b4746"/><circle cx="44" cy="34" r="4" fill="#5b4746"/></svg>`,glutton:`<svg viewBox="0 0 70 70"><circle cx="35" cy="38" r="24" fill="#ffe3b8"/><circle cx="26" cy="32" r="3.5" fill="#5b4746"/><circle cx="44" cy="32" r="3.5" fill="#5b4746"/><ellipse cx="35" cy="48" rx="9" ry="6" fill="#f2808f"/><text x="46" y="20" font-size="14">🍗</text></svg>`,shy:`<svg viewBox="0 0 70 70"><circle cx="35" cy="38" r="22" fill="#e8d5ee"/><circle cx="28" cy="36" r="3" fill="#5b4746"/><ellipse cx="44" cy="36" rx="4" ry="3" fill="#5b4746"/><ellipse cx="22" cy="46" rx="6" ry="3.5" fill="#ff9cae"/><ellipse cx="48" cy="46" rx="6" ry="3.5" fill="#ff9cae"/></svg>`,diva:`<svg viewBox="0 0 70 70"><circle cx="35" cy="40" r="22" fill="#dcecf8"/><path d="M 35 14 l 4 -8 3 5 4 -6 4 6 3 -5 4 8Z" fill="#ffd166"/><rect x="20" y="30" width="30" height="11" rx="5" fill="#3d3b44"/><path d="M 50 32 l 8 -2" stroke="#3d3b44" stroke-width="3"/></svg>`};
-function roomArt(rm,clinic){return `<svg viewBox="0 0 90 70"><rect x="8" y="4" width="74" height="62" rx="6" fill="${rm.wall}"/><path d="M 8 50 h 74 v 16 h -74Z" fill="${rm.floor}"/><rect x="48" y="12" width="28" height="28" rx="3" fill="#fff" stroke="#e6d4c4" stroke-width="3"/><rect x="51" y="15" width="22" height="22" fill="${rm.sky}"/>${clinic?'<g><rect x="22" y="12" width="10" height="24" rx="2.5" fill="#e0473f"/><rect x="15" y="19" width="24" height="10" rx="2.5" fill="#e0473f"/><circle cx="27" cy="24" r="3.2" fill="#fff"/></g>':''}<ellipse cx="28" cy="52" rx="18" ry="6" fill="${rm.accent}"/></svg>`;}
+function roomArt(rm,clinic,nurse){
+  /* 缩略图里也标出房间身份：医务室红十字、育猫房小奶瓶 */
+  const cross=clinic?`<g><rect x="22" y="12" width="10" height="24" rx="2.5" fill="#e0473f"/><rect x="15" y="19" width="24" height="10" rx="2.5" fill="#e0473f"/><circle cx="27" cy="24" r="3.2" fill="#fff"/></g>`:'';
+  const bottle=nurse?`<g><rect x="21" y="16" width="12" height="25" rx="4" fill="#fff" stroke="#eec8be" stroke-width="2"/><rect x="21" y="30" width="12" height="11" rx="4" fill="#f7dfc2"/><rect x="24" y="9" width="6" height="8" rx="2" fill="#ffd3dd" stroke="#eeb6c0" stroke-width="1.6"/><path d="M 25 9 q 2 -6 4 0Z" fill="#ffe3ea" stroke="#eeb6c0" stroke-width="1.2"/></g>`:'';
+  return `<svg viewBox="0 0 90 70"><rect x="8" y="4" width="74" height="62" rx="6" fill="${rm.wall}"/><path d="M 8 50 h 74 v 16 h -74Z" fill="${rm.floor}"/><rect x="48" y="12" width="28" height="28" rx="3" fill="#fff" stroke="#e6d4c4" stroke-width="3"/><rect x="51" y="15" width="22" height="22" fill="${rm.sky}"/>${cross}${bottle}<ellipse cx="28" cy="52" rx="18" ry="6" fill="${rm.accent}"/></svg>`;
+}
 
 function renderStep(){
   const c=document.getElementById('stepContent'),s=state.step;
@@ -3169,18 +3246,21 @@ function renderStep(){
   }else if(s===4){
     c.innerHTML+=`<h2>它是什么性格？</h2><p class="sub">性格会改变表情和小装饰。</p>`+gridWrap(PERSONS.map(p=>tileHTML(p.id,'personality',PERSON_ART[p.id],p.name,p.desc,state.personality===p.id)).join(''),5);
   }else if(s===5){
-    const nrNow=!!(curRoom()&&curRoom().nurse),clNow=!!(curRoom()&&curRoom().clinic);
     c.innerHTML+=`<h2>给它取个名字</h2><p class="sub">名字会显示在房间门牌上。</p>
       <div class="name-box"><input id="nameInput" maxlength="12" placeholder="例如：奶团、小年糕…" value="${escapeHtml(state.name)}"><button class="dice" id="diceBtn" title="随机取名">骰</button></div>
-      <div class="wiz-types">
-        <label class="wiz-nurse"><input type="checkbox" id="wizNurse" ${nrNow?'checked':''}><span>🍼 育猫房</span></label>
-        <label class="wiz-nurse clinic"><input type="checkbox" id="wizClinic" ${clNow?'checked':''}><span>🏥 医务室</span></label>
-      </div>
-      <p class="hint">育猫房只接宝宝猫（成年猫串不进来）；医务室让病猫串门进来就好。两者只能选一个，之后也能改。</p>
       <div class="wiz-gender"><button data-wizgender="female" class="${state.gender==='male'?'':'sel'}">♀ 母猫</button><button data-wizgender="male" class="${state.gender==='male'?'sel':''}">♂ 公猫</button></div>
-      <p class="hint">性别决定以后能不能恋爱结婚（要一公一母）。每完成一步 +30 积分币。</p><div class="name-spacer"></div>`;
+      <p class="hint">性别决定以后能不能恋爱结婚（要一公一母）。每完成一步 +30 积分币。</p>
+      <p class="hint">下一步挑房间风格，顺便还能把这间房设成 🍼 育猫房 / 🏥 医务室。</p><div class="name-spacer"></div>`;
   }else if(s===6){
-    c.innerHTML+=`<h2>给小猫一个房间</h2><p class="sub">${ROOMS.length} 种风格都在这一页，挑一个喜欢的。</p><div class="step-grid room-styles">${ROOMS.map(rm=>tileHTML(rm.id,'room',roomArt(rm),rm.name,'',state.room===rm.id)).join('')}</div>`;
+    /* 房型（育猫房 / 医务室）勾选放在「选房间」这一屏：先挑风格，再决定这间房的用途，
+       顺序才顺——上一屏是给猫取名字，跟房间身份没关系 */
+    const nrNow=!!(curRoom()&&curRoom().nurse),clNow=!!(curRoom()&&curRoom().clinic);
+    c.innerHTML+=`<h2>给小猫一个房间</h2><p class="sub">${ROOMS.length} 种风格都在这一页，先挑一个喜欢的，再决定这间房要不要当育猫房 / 医务室。</p><div class="step-grid room-styles">${ROOMS.map(rm=>tileHTML(rm.id,'room',roomArt(rm),rm.name,'',state.room===rm.id)).join('')}</div>
+      <div class="wiz-types">
+        <label class="wiz-nurse" title="育猫房只接宝宝猫：成年猫不会主动串门进来"><input type="checkbox" id="wizNurse" ${nrNow?'checked':''}><span>🍼 育猫房</span></label>
+        <label class="wiz-nurse clinic" title="医务室：病猫串门进来病就自动好了"><input type="checkbox" id="wizClinic" ${clNow?'checked':''}><span>🏥 医务室</span></label>
+      </div>
+      <p class="hint room-hint">育猫房只接宝宝猫（成年猫串不进来）；医务室让病猫串门进来就好。两者只能选一个，之后双击房间名也能改。</p>`;
   }else{
     const page=s-7,ids=SHOP_PAGES[page]||[];
     c.innerHTML+=`<h2>${['基础用品','进阶家具','玩具摆件'][page]}</h2><p class="sub">正在布置「${escapeHtml(curRoom()?curRoom().name:'客厅')}」——道具只放进当前房间，每个房间可各自购买摆放同一件。点顶部步骤号可回去修改猫咪的样子，改完走回来点「完成创造」即可。</p>
@@ -3235,7 +3315,9 @@ function render(){
   renderStep();
   const b=breedOf(),p=personOf();
   document.getElementById('previewTitle').textContent=state.name?state.name+'的小窝':(b.name+' · 待命名');
-  document.getElementById('previewBadge').textContent=state.step>=7?'拖动家具摆放':(state.step===6?'房间风格预览':'实时预览');
+  /* 第 7 步选了育猫房 / 医务室后，预览角标直接写出身份，勾选有没有生效一眼可见 */
+  const _rm6=state.step===6?curRoom():null;
+  document.getElementById('previewBadge').textContent=state.step>=7?'拖动家具摆放':(state.step===6?(_rm6&&_rm6.nurse?'🍼 育猫房 · 风格预览':_rm6&&_rm6.clinic?'🏥 医务室 · 风格预览':'房间风格预览'):'实时预览');
   const stage=document.getElementById('stage');
   /* 选房间那一步（第 7 步）开始就按当前选中的房间风格画：墙、地板、窗户跟着变，
      猫站在房间里而不是浮在一块固定的粉色渐变上 */
@@ -3413,6 +3495,9 @@ const famCardHTML=c=>{
 /* 健康卡看「第一只被选中的猫」：选两只时也只显示第一只的；
    一只都没选中时整块换成按钮，点它自动挑一只生病的猫（全都健康就原地提示，不弹窗） */
 let healthHint='',healthHintTimer=null;
+/* 接生动画那 1.4 秒里按钮还是能点的：不挡的话连点会排两个计时器，
+   第二个必然扑空、还会弹出「床位刚好被占满了」这种误导提示 */
+let deliverBusy=false;
 function healthTarget(){
   const id=pickedCats[0];
   return id?(state.cats.find(c=>c.id===id)||null):null;
@@ -3487,7 +3572,7 @@ function famPanelHTML(){
       <button data-fam="date" ${canDate?'':'disabled'} title="${lockTip(babySel?'宝宝还没长大，不能恋爱':'选两只一公一母的猫')}">💕恋爱</button>
       <button data-fam="marry" ${canMarry2?'':'disabled'} title="${lockTip(babySel?'宝宝还没长大，不能结婚':'恋爱后可以结婚（也会自动结婚）')}">💍结婚</button>
       <button data-fam="baby" ${canBaby2?'':'disabled'} title="${lockTip(babySel?'宝宝还没长大，不能怀宝宝':'怀宝宝需要 100 积分币（已婚的猫也会自己怀上）')}">🤰怀宝宝</button>
-      <button data-fam="deliver" ${mom?'':'disabled'} title="${mom?(full?'🏆 家族满 '+CAT_MAX+' 只，先送走一只再接生':'孕期的猫可以接生（也会自动生）'):'孕期的猫可以接生'}">🐣接生</button>
+      <button data-fam="deliver" ${mom?'':'disabled'} title="${mom?'「'+(mom.name||'猫妈妈')+'」怀着宝宝，点这里接生（不用先选中它，会自动找孕猫；不点也会自己生）':'现在没有孕期的猫，等有猫怀孕了这个按钮才会亮'}">🐣接生</button>
       <button data-fam="fight" ${canFight?'':'disabled'} title="${babySel?'宝宝太小了，不能打架':'让选中的两只猫打一架'}">⚔️打架</button>
       <button data-fam="all" title="查看全部猫咪的品种、性别和状态">📋全部</button>
     </div>
@@ -3596,20 +3681,34 @@ function openRoomAll(){
   if(roomAllPage<0)roomAllPage=0;
   const shown=list.slice(roomAllPage*ROOM_ALL_PAGE,roomAllPage*ROOM_ALL_PAGE+ROOM_ALL_PAGE);
   const q=roomAllQuery.trim();
+  const filtering=roomAllNurseOnly||roomAllClinicOnly;
+  const nurseN=state.rooms.filter(r=>r.nurse).length;
+  const clinicN=state.rooms.filter(r=>r.clinic).length;
+  const cnt=(q||filtering)?('找到 '+list.length+' 间'):('共 '+state.rooms.length+' 间');
+  const emptyTxt=filtering
+    ?(roomAllNurseOnly?'🍼 还没有育猫房：给一间房改名时勾上「设为育猫房」':'🏥 还没有医务室：给一间房改名时勾上「设为医务室」')
+    :(q?'🏠 没有找到叫「'+escapeHtml(q)+'」的房间':'还没有房间');
   const mask=document.createElement('div');mask.className='dlg-mask';mask.id='roomAllMask';
   mask.innerHTML=`<div class="dlg rooms-dlg">
     <h3>🏘 所有房间（${state.rooms.length}间）</h3>
     <p>点房间卡片就切换过去；右上角 ✕ 删掉这一间，里面的猫会一起送进福利院。</p>
-    <div class="fam-search"><span class="fs-i">🔍</span><input id="roomAllSearch" value="${escapeHtml(roomAllQuery)}" placeholder="按名字搜房间" autocomplete="off" spellcheck="false">${searchClear('roomAllSearch',roomAllQuery)}<span class="fs-n">${q?('找到 '+list.length+' 间'):('共 '+state.rooms.length+' 间 · '+state.cats.length+' 只猫')}</span></div>
+    <div class="fam-search"><span class="fs-i">🔍</span><input id="roomAllSearch" value="${escapeHtml(roomAllQuery)}" placeholder="按名字搜房间" autocomplete="off" spellcheck="false">${searchClear('roomAllSearch',roomAllQuery)}</div>
+    <div class="fam-filter">
+      <div class="ff-box">
+        <label class="baby-check ${roomAllNurseOnly?'on':''}"><input type="checkbox" id="roomNurseOnly" ${roomAllNurseOnly?'checked':''}><span>🍼 育猫房${nurseN?' '+nurseN:''}</span></label>
+        <label class="baby-check sick-check ${roomAllClinicOnly?'on':''}"><input type="checkbox" id="roomClinicOnly" ${roomAllClinicOnly?'checked':''}><span>🏥 医务室${clinicN?' '+clinicN:''}</span></label>
+      </div>
+      <span class="fs-n">${cnt}</span>
+    </div>
     <div class="room-all-grid">${shown.length?shown.map(rm=>{
       const n=state.cats.filter(c=>c.room===rm.id).length;
       const rd=ROOMS.find(x=>x.id===rm.style)||ROOMS[0];
       return `<div class="room-card-wrap">
         <button class="room-card ${rm.id===state.currentRoom?'on':''}${rm.nurse?' nurse':''}${rm.clinic?' clinic':''}" data-roomgo="${rm.id}" title="切换到「${escapeHtml(rm.name||'房间')}」${rm.nurse?'（育猫房，只收宝宝猫）':rm.clinic?'（医务室，病猫进来就痊愈）':''}">
-          ${roomArt(rd,rm.clinic)}<b>${escapeHtml(rm.name||'房间')}</b>${rm.nurse?'<span class="rc-tag">🍼 育猫房</span>':''}${rm.clinic?'<span class="rc-tag clinic">🏥 医务室</span>':''}<span>${n} 只猫</span>
+          ${roomArt(rd,rm.clinic,rm.nurse)}<b>${escapeHtml(rm.name||'房间')}</b>${rm.nurse?'<span class="rc-tag">🍼 育猫房</span>':''}${rm.clinic?'<span class="rc-tag clinic">🏥 医务室</span>':''}<span>${n} 只猫</span>
         </button>
         <button class="room-del-x" data-delroom="${rm.id}" title="删掉「${escapeHtml(rm.name||'房间')}」" ${state.rooms.length>1?'':'disabled'}>✕</button>
-      </div>`;}).join(''):`<div class="fam-empty">🏠 没有找到叫「${escapeHtml(q)}」的房间</div>`}</div>
+      </div>`;}).join(''):`<div class="fam-empty">${emptyTxt}</div>`}</div>
     <div class="fam-all-foot">${pages>1?pagerHTML('roomAll',roomAllPage,pages):'<span></span>'}<div class="dfoot"><button class="btn small ghost" id="roomAllClose">关闭</button></div></div>
   </div>`;
   mask.addEventListener('click',e=>{
@@ -3626,6 +3725,17 @@ function openRoomAll(){
     }
   });
   document.body.appendChild(mask);
+  /* 两个筛选框互斥：一间房不可能同时是育猫房和医务室，勾一个就放开另一个 */
+  const nb=document.getElementById('roomNurseOnly');
+  if(nb&&typeof nb.addEventListener==='function')nb.addEventListener('change',()=>{
+    roomAllNurseOnly=!!nb.checked;if(roomAllNurseOnly)roomAllClinicOnly=false;
+    roomAllPage=0;openRoomAll();
+  });
+  const cb=document.getElementById('roomClinicOnly');
+  if(cb&&typeof cb.addEventListener==='function')cb.addEventListener('change',()=>{
+    roomAllClinicOnly=!!cb.checked;if(roomAllClinicOnly)roomAllNurseOnly=false;
+    roomAllPage=0;openRoomAll();
+  });
   if(wasSearch){
     const inp=document.getElementById('roomAllSearch');
     if(inp){inp.focus();const n=inp.value.length;try{inp.setSelectionRange(n,n);}catch(e){}}
@@ -3677,13 +3787,18 @@ function handleFamily(action){
     toast('🤰 '+mom.name+' 怀孕了！等一会儿会自己生，也可以点「接生」');save();render();return;
   }
   if(action==='deliver'){
-    const mom=cats.find(c=>c.pregnant);if(!mom){toast('还没有猫怀孕哦');return;}
+    if(deliverBusy){toast('🐣 正在接生，稍等一下…');return;}
+    const mom=cats.find(c=>c.pregnant);if(!mom){toast('现在没有孕期的猫');return;}
     if(cats.length>=CAT_MAX){toast('🏆 家族已经满 '+CAT_MAX+' 只，先生不下了，先送走一只');return;}
-    if(!freeRoomFor(mom.room,true)){toast('每个房间都住满 '+ROOM_MAX+' 只了，先腾个位置再接生');return;}
+    if(!nurseRoomForBaby()&&!freeRoomFor(mom.room,true)){toast('每个房间都住满 '+ROOM_MAX+' 只了，先腾个位置再接生');return;}
+    deliverBusy=true;
     toast('🐣 正在接生，请稍等…');
     pickedCats=[];
     setTimeout(()=>{
+      deliverBusy=false;
       if(!state.cats.some(x=>x.id===mom.id))return;
+      /* 这 1.4 秒里自动接生可能先把孩子生下来了：那就别再生一次，也别报「床位满了」 */
+      if(!mom.pregnant){toast('🐣 「'+(mom.name||'这只猫')+'」已经生完啦');render();return;}
       const kid=deliverKid(mom);
       if(!kid){toast('床位刚好被占满了，它等会儿会自己生');render();return;}
       render();showBabyPop(kid.name);
@@ -5082,14 +5197,33 @@ let lastRoamAt=0;
 const ROAM_MIN_GAP=60000;
 /* 病猫找医务室的心思比平时串门急多了（每 tick 约 1/6 机会动身） */
 const ROAM_SICK_CHANCE=1/6;
+/* 医务室床位周转要快：住一半时间就能动身，出门机会翻倍（1/30 → 1/15） */
+const CLINIC_STAY_FACTOR=0.5,CLINIC_CHANCE_FACTOR=2;
+/* 宝宝猫待在育猫房、或待在妈妈此刻那间房时更黏人：出门机会减半（1/30 → 1/60） */
+const BABY_HOME_CHANCE_FACTOR=0.5;
+function babyClingyRoom(c,rm){
+  if(!c.isBaby||!rm)return false;
+  /* 育猫房本身就是「宝宝的家」 */
+  if(rm.nurse)return true;
+  /* 妈妈现在也在这间房：宝宝跟着妈妈，不容易自己跑掉 */
+  const mom=c.motherId?state.cats.find(x=>x.id===c.motherId):null;
+  return !!(mom&&mom.id!==c.id&&mom.room===rm.id);
+}
 function tryRoam(c,now){
   /* 宝宝猫照样全屋串门（育猫房只是成年猫进不来）；成年猫的落点由 nextRoomFor 排掉育猫房。
      病猫不再原地不动：它只奔医务室，到了就痊愈 */
   initRoomTimer(c);
-  const need=c.sick?Math.min(c.roomStay,60000):c.roomStay;
+  const here=state.rooms.find(r=>r.id===c.room)||null;
+  const inClinic=!!(here&&here.clinic);
+  /* 病猫最多等 1 分钟就往医务室跑；住在医务室里的猫，住够一半时间就能走 */
+  const base=c.sick?Math.min(c.roomStay,60000):c.roomStay;
+  const need=inClinic?base*CLINIC_STAY_FACTOR:base;
   if(now-c.roomSince<need)return false;
   if(now-lastRoamAt<ROAM_MIN_GAP)return false;
-  if(Math.random()>=(c.sick?ROAM_SICK_CHANCE:ROOM_MOVE_CHANCE))return false;
+  let chance=c.sick?ROAM_SICK_CHANCE:ROOM_MOVE_CHANCE;
+  if(!c.sick&&inClinic)chance*=CLINIC_CHANCE_FACTOR;
+  if(!c.sick&&babyClingyRoom(c,here))chance*=BABY_HOME_CHANCE_FACTOR;
+  if(Math.random()>=chance)return false;
   const to=nextRoomFor(c);
   if(!to)return false;
   lastRoamAt=now;
@@ -5258,7 +5392,7 @@ document.addEventListener('click',e=>{
     }
     return;
   }
-  /* 向导第 6 步（取名字那屏）的育猫房 / 医务室勾选：改的是这间初始房间，两者互斥。
+  /* 向导第 7 步（选房间那屏）的育猫房 / 医务室勾选：改的是这间初始房间，两者互斥。
      造房子阶段不赶猫（这时只有一间房，把主猫挪走就无处可去了），
      之后成年猫就进不了育猫房，只有宝宝能搬进来；医务室则谁都能住。 */
   if(e.target.id==='wizNurse'||e.target.id==='wizClinic'){
