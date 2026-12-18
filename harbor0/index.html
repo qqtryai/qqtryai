@@ -1,1 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>喵汪星港 · 造物图鉴</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#fff9f4;--card:#fff;--ink:#3d3436;--muted:#8a7d80;--line:#f0e2dc;--cat:#ef8ba6;--dog:#e79a4f;--soft:#fff1e9;--shadow:0 6px 20px rgba(120,80,70,.09)}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{max-width:1180px;margin:0 auto;padding:18px 16px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,var(--cat),var(--dog));color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:var(--shadow)}
+.brand h1{font-size:21px;margin:0;letter-spacing:.5px}
+.brand p{font-size:12px;color:var(--muted);margin:2px 0 0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);font-size:12px;color:var(--muted)}
+.stat b{display:block;font-size:18px;color:var(--ink);line-height:1.2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.panel h2{font-size:16px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>div{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.grid2 canvas,.grid2 svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.grid2 p{font-size:12px;color:var(--muted);margin:8px 0 0}
+.foot{text-align:center;font-size:11px;color:var(--muted);margin-top:22px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tabgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grouplabel{font-size:11px;color:var(--muted);margin-right:2px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 13px;font:500 12px inherit;cursor:pointer}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.q{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:13px inherit;min-width:180px;outline:none}
+.q:focus{border-color:var(--cat)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.entry{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;text-align:center;cursor:pointer;transition:.15s;min-width:0}
+.entry:hover{transform:translateY(-2px);border-color:var(--cat)}
+.entry.dog{background:#fff4e8}
+.entry.picked{border-color:var(--dog);box-shadow:0 0 0 2px rgba(231,154,79,.25)}
+.entry.locked{cursor:default;opacity:.7}
+.entry.locked:hover{transform:none;border-color:var(--line)}
+.art{width:100%;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden}
+.art svg{width:100%;height:100%;display:block}
+.art canvas{width:100%;height:auto;max-height:100%;display:block}
+.lockmark{font-size:34px;color:#cdbdb6;font-weight:700}
+.meta{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;min-width:0}
+.meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rarity{display:inline-block;margin-top:5px;border-radius:999px;padding:2px 7px;font-size:10px}
+.r-珍稀{background:#ffe9ee;color:#c75476}
+.r-少见{background:#fff0df;color:#b57a2a}
+.r-常见{background:#edf2ef;color:#68806f}
+.pick{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font-size:15px;line-height:24px;cursor:pointer;box-shadow:var(--shadow)}
+.entry.picked .pick{background:var(--dog);color:#fff}
+.share-bar{position:sticky;bottom:0;z-index:5;margin:14px auto 0;max-width:1148px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 -4px 18px rgba(120,80,70,.1);font-size:13px}
+.share-bar button{border:0;border-radius:10px;background:var(--ink);color:#fff;padding:9px 18px;font:500 13px inherit;cursor:pointer}
+.share-bar button:disabled{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(61,52,54,.92);color:#fff;border-radius:999px;padding:8px 16px;font-size:12px;z-index:20}
+.mask{position:fixed;inset:0;background:rgba(61,52,54,.42);display:grid;place-items:center;z-index:30;padding:16px}
+.dlg{position:relative;background:#fff;border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.dlg .close{position:absolute;right:10px;top:8px;border:0;background:transparent;font-size:22px;color:var(--muted);cursor:pointer}
+.detail-art svg,.detail-art canvas{width:100%;max-height:260px;display:block;margin:0 auto}
+.dlg h3{margin:8px 0 2px;font-size:18px}
+.dlg p{margin:3px 0;font-size:13px}
+.dlg .dim{color:var(--muted);font-size:12px}
+.btn{display:inline-block;margin-top:12px;background:var(--cat);color:#fff;text-decoration:none;border-radius:10px;padding:9px 16px;font-size:13px}
+.empty{text-align:center;padding:34px 16px}
+.empty p{color:var(--muted);font-size:13px}
+.empty-links{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.empty-links a{background:var(--cat);color:#fff;text-decoration:none;border-radius:10px;padding:9px 16px;font-size:13px}
+.empty-links a+a{background:var(--dog)}
+.go-links{display:flex;gap:8px;margin-bottom:12px}
+.go-links a{font-size:12px;text-decoration:none;color:var(--cat);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:#fff}
+.go-links a+a{color:var(--dog)}
+.dim-tip{font-size:11px;color:var(--muted);margin-top:12px}
+.browser-tip{margin:0 0 14px;background:#fff7e6;border:1px solid #f2d9a8;border-radius:12px;padding:10px 13px;font-size:12px;color:#8a6a2f;line-height:1.6}
+.browser-tip code{background:#fff;border:1px solid #f2d9a8;border-radius:5px;padding:1px 5px;font-size:11px}
+.refresh-controls{margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;box-shadow:var(--shadow);font-size:12px;color:var(--muted)}
+.rc-item{display:flex;align-items:center;gap:6px;cursor:pointer}
+.refresh-controls select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:12px inherit;color:var(--ink);background:#fff;outline:none}
+.rc-status{margin-left:auto;font-size:11px;color:var(--muted)}
+.refresh-controls .ghost{padding:6px 12px;font-size:12px}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:13px inherit;color:var(--muted);cursor:pointer}
+.warn{color:#b57a2a;font-size:12px}
+.card-dlg{max-width:520px}
+.card-preview{margin:10px 0;max-height:60vh;overflow:auto;background:var(--soft);border-radius:12px}
+.card-preview canvas{display:block;width:100%;height:auto}
+@media(max-width:640px){.app{padding:14px 12px 24px}.brand h1{font-size:19px}.grid2{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.panel{padding:12px}.q{width:100%;min-width:0}.share-bar{border-radius:12px;padding:8px 10px}.rc-status{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">港</div>
+      <div><h1>喵汪星港</h1><p>两颗星球的造物，收进同一本图鉴</p></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <main id="view"></main>
+  <footer class="foot">喵汪星港 · 本地存档读取，不上传任何数据</footer>
+</div>
+<script>/* 猫渲染器：从 cat0_script.js 提取的纯函数，IIFE 隔离 */
+(function(){
+const BREEDS=[
+  {id:'british',name:'英短蓝猫',desc:'圆脸小馒头',base:'#9aa9bd',light:'#cdd7e1',dark:'#77899f',ear:'normal',face:'round',pattern:'solid',size:1},
+  {id:'orange',name:'橘猫',desc:'十个橘猫九个胖',base:'#f4a45c',light:'#ffd4a3',dark:'#d47e3a',ear:'normal',face:'round',pattern:'tabby',size:1},
+  {id:'ragdoll',name:'布偶猫',desc:'仙气飘飘长毛猫',base:'#f6e9d9',light:'#fff8ee',dark:'#8c7884',ear:'fluffy',face:'soft',pattern:'points',size:1.15},
+  {id:'siamese',name:'暹罗猫',desc:'优雅深色小耳朵',base:'#f0dfc6',light:'#fff2df',dark:'#5d4a52',ear:'big',face:'slim',pattern:'points',size:1},
+  {id:'tabby',name:'狸花猫',desc:'虎虎生威小猎手',base:'#b7a188',light:'#e6d7c1',dark:'#6b5947',ear:'normal',face:'soft',pattern:'tabby',size:1},
+  {id:'cow',name:'奶牛猫',desc:'黑白分明小丑角',base:'#fdfaf6',light:'#ffffff',dark:'#3d3b44',ear:'normal',face:'round',pattern:'bicolor',size:1},
+  {id:'calico',name:'三花猫',desc:'橘白黑三色小美女',base:'#fdf7f0',light:'#ffffff',dark:'#4a3f42',ear:'normal',face:'round',pattern:'calico',orange:'#f3a95f',size:1},
+  {id:'maine',name:'缅因猫',desc:'超大只温柔巨人',base:'#a98a6a',light:'#dcc4a7',dark:'#6f563e',ear:'fluffy',face:'soft',pattern:'tabby',size:1.38},
+  {id:'norwegian',name:'挪威森林猫',desc:'森林里的大毛球',base:'#b9b2a8',light:'#e6e0d7',dark:'#6f6a63',ear:'fluffy',face:'soft',pattern:'tabby',size:1.32},
+  {id:'persian',name:'波斯猫',desc:'扁脸小仙女',base:'#e8d7c8',light:'#fff4e9',dark:'#a08a7d',ear:'normal',face:'round',pattern:'points',size:1.18},
+  {id:'exotic',name:'加菲猫',desc:'圆滚滚懒萌星人',base:'#e0a96e',light:'#ffe0b8',dark:'#a9723d',ear:'normal',face:'round',pattern:'solid',size:1.22},
+  {id:'bengal',name:'孟加拉豹猫',desc:'身上布满小豹斑',base:'#e8c48a',light:'#f8e3bd',dark:'#8a5a2e',ear:'normal',face:'slim',pattern:'spotted',size:1.12}
+];
+const EYES=[
+  {id:'round',name:'圆溜溜',desc:'水汪汪大圆眼'},{id:'almond',name:'杏仁眼',desc:'优雅上扬'},
+  {id:'sleepy',name:'眯眯眼',desc:'永远没睡醒'},{id:'sparkle',name:'星星眼',desc:'闪着小星光'},
+  {id:'slit',name:'竖瞳眼',desc:'酷酷细长瞳'},{id:'wink',name:'眨眼眼',desc:'一只睁一只眨'},
+  {id:'droopy',name:'下垂眼',desc:'委屈超可爱'},{id:'wide',name:'呆萌大眼',desc:'瞪得圆圆的'},
+  {id:'cat',name:'凤凰眼',desc:'眼角上挑'},{id:'half',name:'半睁眼',desc:'慵懒一条缝'},
+  {id:'heart',name:'爱心眼',desc:'满眼小爱心'},{id:'moon',name:'弯月眼',desc:'笑成月牙儿'}
+];
+const EYE_COLORS=[
+  {id:'amber',name:'琥珀金',c1:'#f7b733',c2:'#c87a17'},{id:'green',name:'翡翠绿',c1:'#8ed581',c2:'#3e8c5a'},
+  {id:'blue',name:'蓝宝石',c1:'#8fd3f4',c2:'#3b82bf'},{id:'hazel',name:'榛果棕',c1:'#c99b6a',c2:'#7d5637'},
+  {id:'violet',name:'紫罗兰',c1:'#c9a4f0',c2:'#7b53b5'},{id:'aqua',name:'湖水青',c1:'#8fe4dd',c2:'#2f9c9a'},
+  {id:'ruby',name:'红宝石',c1:'#f59ba0',c2:'#ba4356'},{id:'silver',name:'月光银',c1:'#dfe6ea',c2:'#96a5ae'},
+  {id:'teal',name:'松石绿',c1:'#7fd1c1',c2:'#2f8f86'},{id:'honey',name:'蜜糖橙',c1:'#ffc36b',c2:'#d98a2b'},
+  {id:'rose',name:'玫瑰粉',c1:'#f7b2c4',c2:'#c26580'},{id:'navy',name:'深海蓝',c1:'#7ba7d6',c2:'#2b4f82'},
+  {id:'olive',name:'橄榄绿',c1:'#c2cf82',c2:'#7a8a3c'},{id:'odd',name:'鸳鸯眼',desc:'一蓝一金'},
+  {id:'halfodd',name:'半鸳鸯',desc:'一绿一紫'}
+];
+const PAWS=[
+  {id:'socks',name:'白手套',desc:'四只小白袜'},{id:'pads',name:'粉肉垫',desc:'粉色小肉垫'},
+  {id:'stripes',name:'小虎纹',desc:'爪爪有条纹'},{id:'fluffy',name:'毛绒绒',desc:'毛茸茸猫爪'},
+  {id:'spots',name:'小斑点',desc:'俏皮小黑点'},
+  {id:'gloves',name:'黑手套',desc:'酷酷黑爪爪'},{id:'heart',name:'爱心肉垫',desc:'踩出小爱心'},
+  {id:'claws',name:'小尖爪',desc:'亮出小指甲'}
+];
+const PERSONS=[
+  {id:'lively',name:'活泼好动',desc:'一刻停不下来'},{id:'lazy',name:'慵懒躺平',desc:'晒太阳第一'},
+  {id:'aloof',name:'高冷傲娇',desc:'主子也有脾气'},{id:'clingy',name:'黏人精',desc:'走到哪跟到哪'},
+  {id:'curious',name:'好奇宝宝',desc:'什么都要摸'},
+  {id:'glutton',name:'干饭魂',desc:'干饭第一名'},{id:'shy',name:'胆小害羞',desc:'藏起来偷偷看'},
+  {id:'diva',name:'戏精本精',desc:'表情包之王'}
+];
+function mixHex(a,b,t){
+  const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+  const m=(sh)=>Math.round(((pa>>sh)&255)*(1-t)+((pb>>sh)&255)*t);
+  return '#'+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1);
+}
+/* 每只猫的渐变 id 都唯一：同一屏里画十几只猫，共用 id 会互相串色 */
+let catUid=0;
+function catDefs(b,U){
+  const sh=mixHex(b.base,b.dark,.34),hi=mixHex(b.base,'#ffffff',.42);
+  return `<defs>
+      <radialGradient id="${U}b" cx=".4" cy=".24" r=".95"><stop offset="0" stop-color="${hi}"/><stop offset=".42" stop-color="${b.base}"/><stop offset="1" stop-color="${sh}"/></radialGradient>
+      <radialGradient id="${U}h" cx=".45" cy=".28" r=".9"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${b.base}"/><stop offset="1" stop-color="${sh}"/></radialGradient>
+      <linearGradient id="${U}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.base}"/><stop offset="1" stop-color="${sh}"/></linearGradient>
+      <linearGradient id="${U}t" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${sh}"/><stop offset=".55" stop-color="${b.base}"/><stop offset="1" stop-color="${hi}"/></linearGradient>
+      <linearGradient id="${U}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fad3cd"/><stop offset="1" stop-color="#e2919a"/></linearGradient>
+      <linearGradient id="${U}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.light}" stop-opacity=".96"/><stop offset="1" stop-color="${b.light}" stop-opacity=".3"/></linearGradient>
+      <radialGradient id="${U}n" cx=".38" cy=".26" r=".9"><stop offset="0" stop-color="#f9b9bb"/><stop offset="1" stop-color="#bf5c6b"/></radialGradient>
+      <linearGradient id="${U}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1518" stop-opacity=".5"/><stop offset=".6" stop-color="#1e1518" stop-opacity="0"/></linearGradient>
+    </defs>`;
+}
+/* 毛边：沿轮廓点一串极短的圆头线段 = 一圈毛尖，比平滑描边真实得多 */
+const fuzz=(d,col,w,op,gap)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||5}" stroke-linecap="round" stroke-dasharray="0.1 ${gap||3.2}" opacity="${op||.5}"/>`;
+/* 猫的体型系数：品种自带（缅因猫最大），也可被 sizeOverride 覆盖 */
+const sizeOf=c=>{const b=BREEDS.find(x=>x.id===(c&&c.breed))||BREEDS[0];return (c&&c.sizeOverride)||b.size||1;};
+/* 低头（吃饭 / 喝水）时嘴在房间里的高度：
+   猫内部坐标里嘴在 y=198；headNod 把头绕脖子下压 20~32（取中值 26）并压扁到 .94；
+   整只猫再按体型 sz 以脚底（y=348）为锚点缩放，最后按 scale 落到房间坐标（脚底对齐 y=340） */
+const mouthY=(ap,scale,sz)=>{
+  const headY=210+(198-210)*.94+26;
+  const catY=348+(headY-348)*sz;
+  return ap.y+(catY-340)*scale;
+};
+/* 猫身上某个高度（猫内部坐标）落到房间里的 y，和 mouthY 同一套换算（脚底对齐 y=340） */
+const catRoomY=(ap,scale,sz,cy)=>ap.y+(8+(cy-348)*sz)*scale;
+/* 气泡：白底圆角 + 深色粗体字。原来的浅灰小字（13px）再被缩放一遍只剩 7px，几乎看不见 */
+const bubble=(txt,x,y)=>{
+  const w=txt.length*19+26;
+  return `<g transform="translate(${Math.round(x)} ${Math.round(y)})"><rect x="${-w/2}" y="-32" width="${w}" height="38" rx="19" fill="#fffdf9" stroke="#e6d4c4" stroke-width="2.4"/><path d="M -9 5 l 9 13 l 9 -13Z" fill="#fffdf9" stroke="#e6d4c4" stroke-width="2.4" stroke-linejoin="round"/><rect x="-8" y="2" width="16" height="5" fill="#fffdf9"/><text x="0" y="-7" text-anchor="middle" font-size="19" font-weight="800" fill="#5b4746">${txt}</text></g>`;
+};
+/* 耳朵：外轮廓 + 内耳（渐变 + 耳道绒毛）+ 耳尖簇毛 */
+function earPath(side,b,headRx,headRy,U){
+  const L=side==='l',d=L?-1:1;
+  const ox=180+d*(headRx-10),oy=148-headRy*.3;
+  const ix=180+d*headRx*.2,iy=148-headRy*.9;
+  const earH=b.ear==='big'?52:b.ear==='fluffy'?40:34;
+  const tipX=180+d*headRx*.82,tipY=Math.round(148-headRy-earH);
+  const sh=mixHex(b.base,b.dark,.5);
+  const big=b.ear==='big',fluffy=b.ear==='fluffy';
+  const bulge=big?headRx+24:fluffy?headRx+18:headRx+10;
+  const outer=`M ${ox} ${oy} C ${180+d*bulge} ${tipY+earH*.72} ${180+d*headRx*.96} ${tipY+8} ${tipX} ${tipY} C ${180+d*headRx*.6} ${tipY+earH*.5} ${180+d*headRx*.36} ${tipY+earH*.92} ${ix} ${iy} Z`;
+  const inner=`M ${180+d*headRx*.7} ${iy+9} C ${180+d*headRx*.87} ${tipY+earH*.62} ${180+d*headRx*.82} ${tipY+13} ${tipX-(L?-3:3)} ${tipY+13} C ${180+d*headRx*.56} ${tipY+earH*.6} ${180+d*headRx*.34} ${tipY+earH*.96} ${ix+d*4} ${iy+3} Z`;
+  const earFur=`<g stroke="${b.light}" stroke-width="2.2" stroke-linecap="round" opacity=".8" fill="none"><path d="M ${180+d*headRx*.34} ${iy+5} l ${d*11} -15"/><path d="M ${180+d*headRx*.48} ${iy+3} l ${d*10} -19"/><path d="M ${180+d*headRx*.61} ${iy+5} l ${d*8} -17"/></g>`;
+  const tuft=fluffy?`<g stroke="${b.light}" stroke-width="5" stroke-linecap="round"><path d="M ${ox} ${oy} l ${d*14} -12"/><path d="M ${ox-d*8} ${oy+16} l ${d*12} -9"/></g>`:'';
+  /* 耳道深处压暗一档 + 耳根一圈绒毛：耳朵才不是一张平贴的纸片 */
+  const depth=`<path d="${inner}" fill="${mixHex(b.base,b.dark,.6)}" opacity=".2"/>`;
+  const base=`<path d="M ${180+d*headRx*.3} ${iy+7} q ${d*11} -9 ${d*24} -5" stroke="${b.light}" stroke-width="3.4" fill="none" opacity=".75" stroke-linecap="round"/>`;
+  return `<g class="ear-${L?'l':'r'}"><path d="${outer}" fill="${b.base}" stroke="${sh}" stroke-width="1.6" stroke-opacity=".7"/>`+fuzz(outer,b.base,5,.6,3)+
+    `<path d="${inner}" fill="${U?'url(#'+U+'e)':'#f6c6c4'}"/>`+depth+earFur+base+tuft+`</g>`;
+}
+/* 眼睛：虹膜几乎占满眼眶（真猫就是这样），竖瞳 + 角膜缘暗环 + 上眼睑阴影 + 高光。
+   眼型一律按「内眼角 / 外眼角」来画：od=-1 是左眼（外眼角在左边），od=1 是右眼。
+   杏仁眼、凤凰眼这类上扬的眼型必须左右各自往外挑，两只眼一起歪就不对了。 */
+function eyeSVG(cx,cy,shape,colorId,fur,U,lookUp){
+  const col=colorId==='odd'?(cx<180?EYE_COLORS[2]:EYE_COLORS[0]):colorId==='halfodd'?(cx<180?EYE_COLORS[1]:EYE_COLORS[8]):(EYE_COLORS.find(c=>c.id===colorId)||EYE_COLORS[0]);
+  const c1=col.c1,c2=col.c2,rim='#3a2b2e';
+  const od=cx<180?-1:1;
+  /* X 的正方向永远是「外眼角」那一侧 */
+  const X=x=>Math.round((cx+od*x)*10)/10,Y=y=>Math.round((cy+y)*10)/10;
+  if(shape==='sleepy')return `<path d="M ${cx-22} ${cy+2} Q ${cx} ${cy+17} ${cx+22} ${cy+2}" stroke="${rim}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M ${cx-20} ${cy-4} l -5 -6 M ${cx+20} ${cy-4} l 5 -6" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/>`;
+  /* 弯月眼：笑成一道往上拱的月牙，中间饱满两头收尖，外眼角带一小撮睫毛 */
+  if(shape==='moon')return `<path d="M ${X(-25)} ${Y(10)} Q ${X(-2)} ${Y(-24)} ${X(25)} ${Y(8)} Q ${X(-2)} ${Y(-3)} ${X(-25)} ${Y(10)}Z" fill="${rim}"/>`+
+    `<path d="M ${X(-14)} ${Y(1)} Q ${X(-2)} ${Y(-13)} ${X(10)} ${Y(0)}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".3"/>`;
+  /* 爱心眼：带渐变和高光的饱满爱心，不是平涂一块粉 */
+  if(shape==='heart'){
+    const hid=U?U+'h'+Math.round(cx):'';
+    const grad=hid?`<radialGradient id="${hid}" cx=".36" cy=".26" r=".92"><stop offset="0" stop-color="#ffd6dc"/><stop offset=".45" stop-color="#ff8093"/><stop offset="1" stop-color="#e0455f"/></radialGradient>`:'';
+    return grad+`<path d="M ${cx} ${cy+19} C ${cx-29} ${cy-1} ${cx-23} ${cy-27} ${cx-7} ${cy-23} q 7 2 7 11 q 0 -9 7 -11 C ${cx+23} ${cy-27} ${cx+29} ${cy-1} ${cx} ${cy+19}Z" fill="${hid?'url(#'+hid+')':'#ff7a8a'}" stroke="#8f3046" stroke-width="2.4" stroke-linejoin="round"/>`+
+      `<path d="M ${cx-17} ${cy-8} q 1 -10 10 -11" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round" opacity=".92"/><circle cx="${cx-15}" cy="${cy+2}" r="2" fill="#fff" opacity=".8"/>`+
+      `<path d="M ${cx+13} ${cy-13} q 6 3 7 10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".35"/>`;
+  }
+  let eye,lid,irx,iry,wing='',pI=null,pO=null,pU=null,bandH=0;
+  if(shape==='almond'){
+    pI=[-23,5];pO=[25,-7];pU=[-3,-25];
+    eye=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])} Q ${X(3)} ${Y(19)} ${X(pI[0])} ${Y(pI[1])}Z`;
+    lid=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])}`;
+    irx=17.5;iry=16;
+    wing=`<path d="M ${X(pO[0])} ${Y(pO[1])} q ${od*6} -2 ${od*10} -8" stroke="${rim}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  }else if(shape==='cat'){
+    /* 凤凰眼：内眼角往下收、外眼角高高挑起，眼尾拖一道长眼线 */
+    pI=[-22,9];pO=[27,-11];pU=[-2,-26];
+    eye=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])} Q ${X(5)} ${Y(17)} ${X(pI[0])} ${Y(pI[1])}Z`;
+    lid=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])}`;
+    irx=16.5;iry=15.5;
+    wing=`<path d="M ${X(pO[0])} ${Y(pO[1])} q ${od*8} -3 ${od*15} -13" stroke="${rim}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  }else if(shape==='droopy'){
+    /* 下垂眼：外眼角往下掉，上眼睑压住虹膜上缘，外眼角再挂两根睫毛 */
+    pI=[-21,-2];pO=[26,11];pU=[3,-24];
+    eye=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])} Q ${X(7)} ${Y(21)} ${X(pI[0])} ${Y(pI[1])}Z`;
+    lid=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])}`;
+    irx=17;iry=17;bandH=9;
+    wing=`<path d="M ${X(pO[0])} ${Y(pO[1])} q ${od*2} 4 ${od*6} 7 M ${X(pO[0]-5)} ${Y(pO[1]+2)} q ${od*1} 4 ${od*4} 7" stroke="${rim}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  }else if(shape==='half'){
+    /* 半睁眼：上眼睑几乎是一条平线，只露出虹膜下半截 */
+    pI=[-23,3];pO=[24,2];pU=[0,-12];
+    eye=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])} Q ${X(0)} ${Y(18)} ${X(pI[0])} ${Y(pI[1])}Z`;
+    lid=`M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])}`;
+    irx=18;iry=13;bandH=13;
+    wing=`<path d="M ${X(pO[0])} ${Y(pO[1])} q ${od*5} -1 ${od*8} -5" stroke="${rim}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  }else if(shape==='wide'){
+    eye=`M ${cx-24} ${cy} a 24 25 0 1 0 48 0 a 24 25 0 1 0 -48 0Z`;lid=`M ${cx-24} ${cy-2} A 24 25 0 0 1 ${cx+24} ${cy-2}`;irx=20;iry=21;
+  }else{
+    eye=`M ${cx-21} ${cy} a 21 23 0 1 0 42 0 a 21 23 0 1 0 -42 0Z`;lid=`M ${cx-21} ${cy-2} A 21 23 0 0 1 ${cx+21} ${cy-2}`;irx=17;iry=18.5;
+    wing=`<path d="M ${X(21)} ${Y(0)} q ${od*3} -1 ${od*4.5} -4" stroke="${rim}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  }
+  const gid=U?U+'i'+Math.round(cx):'';
+  const iris=gid?`<radialGradient id="${gid}" cx=".4" cy=".34" r=".8"><stop offset="0" stop-color="${mixHex(c1,'#ffffff',.5)}"/><stop offset=".5" stop-color="${c1}"/><stop offset=".86" stop-color="${c2}"/><stop offset="1" stop-color="${mixHex(c2,'#000000',.45)}"/></radialGradient>`:'';
+  const prx=shape==='slit'||shape==='cat'?.2:shape==='wide'?.5:shape==='half'?.42:.33;
+  const pupil=`<ellipse cx="${cx}" cy="${cy+(shape==='half'?3:1)}" rx="${irx*prx}" ry="${iry*(shape==='half'?.78:.86)}" fill="#1e1518"/>`;
+  const shade=U?`<path d="${eye}" fill="url(#${U}s)" opacity=".6"/>`:'';
+  /* 虹膜纤维：从瞳孔向外发散的细丝；再加下缘一道反光 —— 真猫的眼睛不是一块纯色玻璃 */
+  let fib='';
+  for(let i=0;i<10;i++){
+    const a=(i*36+11)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),r1=irx*.42,r2=irx*.9,k=iry/irx;
+    fib+=`<path d="M ${(cx+ca*r1).toFixed(1)} ${(cy+1+sa*r1*k).toFixed(1)} L ${(cx+ca*r2).toFixed(1)} ${(cy+1+sa*r2*k).toFixed(1)}"/>`;
+  }
+  const fibers=`<g stroke="${mixHex(c2,'#000000',.35)}" stroke-width="1.1" stroke-linecap="round" opacity=".32" fill="none">${fib}</g>`;
+  const glint=`<ellipse cx="${cx}" cy="${cy+1+iry*.6}" rx="${irx*.6}" ry="${iry*.2}" fill="#fff" opacity=".18"/>`;
+  const ball=`<ellipse cx="${cx}" cy="${cy+1}" rx="${irx}" ry="${iry}" fill="${gid?'url(#'+gid+')':c1}"/>`+
+    `<ellipse cx="${cx}" cy="${cy+1}" rx="${irx}" ry="${iry}" fill="none" stroke="${mixHex(c2,'#000000',.5)}" stroke-width="1.6" opacity=".8"/>`+fibers+glint+pupil;
+  /* 往上看：虹膜和瞳孔整体上移并被眼眶裁住，角膜高光留在原地 —— 这样才像真的在抬眼 */
+  const gaze=lookUp&&gid
+    ?`<clipPath id="${gid}c"><path d="${eye}"/></clipPath><g clip-path="url(#${gid}c)"><g transform="translate(0 ${Math.round(-iry*.42)})">${ball}</g></g>`
+    :ball;
+  /* 上眼睑的毛皮：下垂眼 / 半睁眼要靠它压住虹膜上缘，眼睛才真的是「没睁全」 */
+  const band=bandH?`<path d="M ${X(pI[0])} ${Y(pI[1])} Q ${X(pU[0])} ${Y(pU[1])} ${X(pO[0])} ${Y(pO[1])} L ${X(pO[0])} ${Y(pO[1]-bandH)} Q ${X(pU[0])} ${Y(pU[1]-bandH*1.5)} ${X(pI[0])} ${Y(pI[1]-bandH)}Z" fill="${fur||'#d9c3b0'}"/>`:'';
+  const hl=`<circle cx="${cx-irx*.36}" cy="${cy-iry*.42}" r="${iry*.34}" fill="#fff" opacity=".96"/><circle cx="${cx+irx*.34}" cy="${cy+iry*.4}" r="${iry*.15}" fill="#fff" opacity=".82"/><circle cx="${cx-irx*.1}" cy="${cy-iry*.7}" r="${iry*.1}" fill="#fff" opacity=".7"/>`;
+  return `${iris}<path d="${eye}" fill="#fffdf9"/>`+gaze+shade+
+    `<path d="${eye}" fill="none" stroke="${rim}" stroke-width="2.4"/>`+hl+band+
+    `<path d="${lid}" stroke="${rim}" stroke-width="4.2" fill="none" stroke-linecap="round"/>`+wing+
+    (shape==='sparkle'?`<g class="sparkle" style="transform-origin:${cx+7}px ${cy-10}px"><path d="M ${cx+7} ${cy-19} l 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" fill="#fff4b8"/></g>`:'');
+}
+/* 猫爪配色：爪子和腿用同一套颜色，选项只改「花纹 / 露出来的肉垫 / 毛尖 / 指甲」，
+   这样不管选哪种猫爪，爪子都和身体是同一只猫的 */
+function pawLook(p,b){
+  if(p==='socks')return {fill:'#fffdf9',shade:'#ddd2ca',toe:'#cfc3ba'};
+  if(p==='gloves')return {fill:'#4a4149',shade:'#2f282f',toe:'#6d626f'};
+  return {fill:b.base,shade:mixHex(b.base,b.dark,.36),toe:mixHex(b.base,b.dark,.5)};
+}
+/* 正面爪的外形：底边四段小圆弧 = 四根脚趾，比一个圆角方块更像真猫的爪 */
+const pawShape=(x,y)=>`M ${x-16} ${y+2} q 0 -9 6 -9 h 20 q 6 0 6 9 v 8 a 4 4 0 0 1 -8 0 a 4 4 0 0 1 -8 0 a 4 4 0 0 1 -8 0 a 4 4 0 0 1 -8 0Z`;
+function pawArt(f,p,b){
+  const x=f.x,y=f.y,L=pawLook(p,b),flu=mixHex(b.base,b.light,.62);
+  /* 毛绒绒：先在爪子后面垫一圈毛球，露在爪子外沿才显得蓬 */
+  const pre=p==='fluffy'?`<g fill="${flu}"><circle cx="${x-16}" cy="${y+1}" r="6.5"/><circle cx="${x+16}" cy="${y+1}" r="6.5"/><circle cx="${x-15}" cy="${y+8}" r="6"/><circle cx="${x+15}" cy="${y+8}" r="6"/><circle cx="${x-9}" cy="${y+12.5}" r="5.5"/><circle cx="${x+9}" cy="${y+12.5}" r="5.5"/></g>`:'';
+  let s=`<path d="${pawShape(x,y)}" fill="${L.fill}" stroke="${L.shade}" stroke-width="1.3" stroke-opacity=".6"/>`;
+  /* 趾缝 + 爪底一道暗影：爪子是圆的，不是一块平板 */
+  s+=`<path d="M ${x-8} ${y+4} q -0.7 5 0.5 9 M ${x} ${y+3} v 10 M ${x+8} ${y+4} q 0.7 5 -0.5 9" stroke="${L.toe}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  s+=`<path d="M ${x-14} ${y+7} q 14 8 28 0" stroke="${L.shade}" stroke-width="2.2" fill="none" opacity=".3" stroke-linecap="round"/>`;
+  if(p==='stripes')s+=`<g stroke="${b.dark}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"><path d="M ${x-11} ${y-3} q 2 4 1 8"/><path d="M ${x} ${y-4} q 0 5 0 9"/><path d="M ${x+11} ${y-3} q -2 4 -1 8"/></g>`;
+  else if(p==='spots')s+=`<g fill="${b.dark}" opacity=".8"><ellipse cx="${x-7}" cy="${y-1}" rx="3.4" ry="2.8"/><ellipse cx="${x+6}" cy="${y+3}" rx="3" ry="2.5"/><ellipse cx="${x+1}" cy="${y-4}" rx="2.4" ry="2"/></g>`;
+  else if(p==='fluffy')s+=fuzz(pawShape(x,y),flu,5,.75,3.4);
+  else if(p==='pads')s+=`<g fill="#f79aa6"><ellipse cx="${x-12}" cy="${y+12.6}" rx="3.1" ry="3.3"/><ellipse cx="${x-4}" cy="${y+13.6}" rx="3.2" ry="3.5"/><ellipse cx="${x+4}" cy="${y+13.6}" rx="3.2" ry="3.5"/><ellipse cx="${x+12}" cy="${y+12.6}" rx="3.1" ry="3.3"/></g>`;
+  else if(p==='heart')s+=`<path d="M ${x} ${y+17} C ${x-10} ${y+12} ${x-10} ${y+4} ${x-4.5} ${y+4.5} q 4.5 0.5 4.5 4 q 0 -3.5 4.5 -4 C ${x+10} ${y+4} ${x+10} ${y+12} ${x} ${y+17}Z" fill="#f2808f"/><circle cx="${x-4.5}" cy="${y+8.5}" r="1.4" fill="#fff" opacity=".7"/>`;
+  /* 小尖爪：四根脚趾尖各探出一点象牙色的指甲 */
+  else if(p==='claws')s+=`<g fill="#fffaf2" stroke="#b9a79c" stroke-width="1.1" stroke-linejoin="round"><path d="M ${x-14.6} ${y+10.5} l 2 7.5 l 3.2 -5.5Z"/><path d="M ${x-6.6} ${y+12} l 2 7.5 l 3.2 -5.5Z"/><path d="M ${x+1.4} ${y+12} l 2 7.5 l 3.2 -5.5Z"/><path d="M ${x+9.4} ${y+10.5} l 2 7.5 l 3.2 -5.5Z"/></g>`;
+  return pre+s;
+}
+/* 举起来的爪子（星星灯下够灯）：正面朝外，四根脚趾 + 粉肉垫 */
+function pawBeans(x,y,b,o){
+  const L=pawLook(o&&o.paws,b),pad=o&&o.paws==='gloves'?'#7a6d7b':'#f79aa6';
+  return `<g transform="translate(${x} ${y})"><g fill="${L.fill}"><ellipse cx="0" cy="3" rx="19" ry="15"/><circle cx="-12" cy="-9" r="6.6"/><circle cx="-4" cy="-13" r="6.6"/><circle cx="4" cy="-13" r="6.6"/><circle cx="12" cy="-9" r="6.6"/></g>`+
+    `<g fill="${pad}"><ellipse cx="0" cy="6" rx="8.5" ry="6.5"/><circle cx="-11" cy="-6" r="3.6"/><circle cx="-4" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="11" cy="-6" r="3.6"/></g></g>`;
+}
+/* 混血：两亲品种不同时，在身体和脸上叠加另一亲的毛色斑块
+   斑块坐标是按「正面站姿」量出来的（catSVG 的坐标系）。侧身跑、睡觉的猫身体
+   完全不在那个位置，照搬就会在肚皮底下糊出一块肉色斑 —— 看起来像多长了一只爪。
+   所以按姿势分开：front（正面 / 背影，两者骨架一致）、run（侧身跑）、sleep（侧睡）。 */
+function mixPatch(o,part,view){
+  if(!o.mixed||!Array.isArray(o.mixed)||o.mixed.length<2)return '';
+  const bs=o.mixed.map(id=>BREEDS.find(b=>b.id===id)||BREEDS[0]);
+  if(bs[0].id===bs[1].id)return '';
+  const other=bs[1],v=view||'front';
+  if(v==='run'){
+    /* 侧身猫：头在右、身子的背线在 y=130~150，浅色肚皮在 y=198 附近（后画的）
+       斑块只放在「肩背」这一块，避开肚皮高光和眼睛 */
+    if(part==='head')return `<path d="M 252 118 q 18 -10 30 6 q -2 20 -20 20 q -16 -8 -10 -26Z" fill="${other.base}" opacity=".88"/><path d="M 257 130 q 8 -7 13 -9" stroke="${other.dark}" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+    return `<path d="M 140 148 q 30 -14 54 4 q -2 24 -24 26 q -30 2 -38 -12 q -4 -10 8 -18Z" fill="${other.base}" opacity=".9"/><path d="M 149 156 q 16 5 22 15" stroke="${other.dark}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+  }
+  if(v==='sleep'){
+    /* 侧睡的猫：背线在 y≈250、身子压在 242~336，斑块放在后腰，别越出背线 */
+    return `<path d="M 198 268 q 32 -14 54 8 q -6 32 -40 30 q -24 -14 -14 -38Z" fill="${other.base}" opacity=".9"/><path d="M 208 280 q 14 6 20 17" stroke="${other.dark}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+  }
+  if(part==='head')return `<path d="M 214 112 q 26 6 20 34 q -24 8 -36 -16 q 2 -18 16 -18Z" fill="${other.base}" opacity=".88"/><path d="M 218 122 l -6 -14 M 232 126 l -2 -14" stroke="${other.dark}" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
+  return `<path d="M 206 232 q 34 -10 44 28 q -8 38 -46 30 q -20 -28 2 -58Z" fill="${other.base}" opacity=".9"/><path d="M 214 246 q 16 8 22 22" stroke="${other.dark}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>`;
+}
+function catSVG(o,mood,opts){
+  o=o||state;mood=mood||'';opts=opts||{};
+  const b=BREEDS.find(x=>x.id===o.breed)||BREEDS[0];
+  const p=PERSONS.find(x=>x.id===o.personality)||PERSONS[0];
+  const eyeC=o.eyeColor,sz=o.sizeOverride||b.size||1;
+  const headRx=b.face==='slim'?70:b.face==='round'?86:78,headRy=b.face==='slim'?68:b.face==='round'?72:74;
+  const U='c'+(++catUid)+'_';
+  const sh=mixHex(b.base,b.dark,.46),dk=b.dark,lt=b.light;
+  const tabby=b.pattern==='tabby';
+  /* 身体：上窄下宽的梨形，两侧鼓出后腿的腿包 */
+  const bodyD='M 180 166 C 124 166 102 208 102 258 C 102 314 128 338 180 338 C 232 338 258 314 258 258 C 258 208 236 166 180 166Z';
+  const haunch=`<ellipse cx="118" cy="294" rx="30" ry="38" fill="${mixHex(b.base,b.dark,.16)}"/><ellipse cx="242" cy="294" rx="30" ry="38" fill="${mixHex(b.base,b.dark,.16)}"/>`;
+  const stripes=tabby?`<g stroke="${dk}" stroke-linecap="round" fill="none" opacity=".6"><path d="M 116 232 q 20 12 34 4" stroke-width="7"/><path d="M 112 262 q 22 10 36 2" stroke-width="7"/><path d="M 244 232 q -20 12 -34 4" stroke-width="7"/><path d="M 248 262 q -22 10 -36 2" stroke-width="7"/><path d="M 120 292 q 18 8 30 2" stroke-width="6"/><path d="M 240 292 q -18 8 -30 2" stroke-width="6"/></g>`:'';
+  const points=b.pattern==='points'?`<ellipse cx="180" cy="158" rx="54" ry="46" fill="${dk}" opacity=".18"/><path d="M 140 302 q 16 -14 28 0 l -2 24 q -15 7 -27 -2Z" fill="${dk}" opacity=".82"/><path d="M 192 302 q 16 -14 28 0 l 2 22 q -12 9 -27 2Z" fill="${dk}" opacity=".82"/>`:'';
+  const bicolor=b.pattern==='bicolor'?`<path d="M 112 118 q 24 -30 56 -18 q -12 30 -38 42 q -22 8 -18 -24Z" fill="${dk}"/><path d="M 210 300 q 34 -18 54 12 q -8 34 -44 28 q -24 -8 -10 -40Z" fill="${dk}" opacity=".92"/>`:'';
+  const calico=b.pattern==='calico'?`<path d="M 118 232 q -22 24 -6 56 q 26 8 38 -20 q -8 -30 -32 -36Z" fill="${b.orange}"/><path d="M 206 246 q 26 -6 40 20 q -6 30 -36 28 q -22 -18 -4 -48Z" fill="${dk}"/><path d="M 168 300 q 18 -8 30 8 q -8 20 -28 14 q -12 -10 -2 -22Z" fill="${b.orange}" opacity=".9"/>`:'';
+  const spotted=b.pattern==='spotted'?`<g fill="${dk}" opacity=".82"><ellipse cx="128" cy="212" rx="13" ry="9"/><ellipse cx="168" cy="246" rx="11" ry="8"/><ellipse cx="216" cy="222" rx="12" ry="9"/><ellipse cx="148" cy="286" rx="10" ry="7"/><ellipse cx="206" cy="284" rx="11" ry="8"/><ellipse cx="106" cy="152" rx="9" ry="7" transform="rotate(30 106 152)"/><ellipse cx="254" cy="150" rx="9" ry="7" transform="rotate(-30 254 150)"/></g>`:'';
+  /* 奔跑不再由 catSVG 绘制：catSVG 只画站立的猫，奔跑统一走 runCatSVG（侧身猫） */
+  /* 跳跃时四肢和头加 jmp-* 类，配合 CSS 做「下蹲-蹬地-前腿高举」的真实跳跃姿态 */
+  const jump=mood==='jump',reach=mood==='reach';
+  /* 后腿放在身体两侧靠外的位置：坐着的猫，后脚掌就是从后腿包下面往外露出来的 */
+  const legs=[
+    {x:128,y:290,c:'back',cls:jump?'jmp-ba':''},{x:232,y:290,c:'back',cls:jump?'jmp-bb':''},
+    {x:166,y:290,c:'front',cls:jump?'jmp-fa':''},{x:194,y:290,c:'front',cls:jump?'jmp-fb':''}
+  ];
+  /* 腿：上窄下圆的柱体 + 毛边 + 爪；后腿整体压暗一档，站姿才有前后层次 */
+  const legD=l=>`M ${l.x-14} ${l.y+8} q 0 -18 14 -18 q 14 0 14 18 v 30 q 0 12 -14 12 q -14 0 -14 -12Z`;
+  const legSVG=(l,front)=>{
+    const d=legD(l),c=front?`url(#${U}l)`:mixHex(b.base,b.dark,.2);
+    return `<g class="${l.cls}"><path d="${d}" fill="${c}" stroke="${sh}" stroke-width="1.4" stroke-opacity=".35"/>`+fuzz(d,front?b.base:mixHex(b.base,b.dark,.2),4,.5,3)+`${pawArt({x:l.x,y:l.y+48},o.paws,b)}</g>`;
+  };
+  const back=legs.filter(l=>l.c==='back').map(l=>legSVG(l,false)).join('');
+  /* 星星灯下：前腿不再站着，而是从肩膀举起来去够灯 */
+  const front=reach?'':legs.filter(l=>l.c==='front').map(l=>legSVG(l,true)).join('');
+  const reachArms=reach?[-1,1].map(sx=>{
+    const x0=180+sx*42,y0=264,x1=180+sx*112,y1=134;
+    const armD=`M ${x0} ${y0} Q ${180+sx*106} ${244} ${x1} ${y1}`;
+    const col=mixHex(b.base,b.dark,.1);
+    /* 举起来的爪子正面朝外，能看到粉肉垫 */
+    return `<g class="reach-arm"><path d="${armD}" stroke="${sh}" stroke-width="33" stroke-linecap="round" fill="none" opacity=".45"/><path d="${armD}" stroke="${col}" stroke-width="29" stroke-linecap="round" fill="none"/><path d="${armD}" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".12"/>${pawBeans(x1,y1-10,b,o)}</g>`;
+  }).join(''):'';
+  const happyEyes=cx=>`<path d="M ${cx-17} 147 Q ${cx} 124 ${cx+17} 147" stroke="#4b3b3c" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  /* 被梳毛：眼睛舒服得眯成两道往下弯的弧，外眼角挂两根小睫毛 */
+  const groomEyes=cx=>`<path d="M ${cx-18} 143 Q ${cx} 159 ${cx+18} 143" stroke="#4b3b3c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M ${cx-19} 145 l -5 4 M ${cx+19} 145 l 5 4" stroke="#4b3b3c" stroke-width="2.4" stroke-linecap="round"/>`;
+  const sick=mood==='sick',groom=mood==='groom';
+  const leftShape=sick?'half':o.eye==='wink'?'round':o.eye,rightShape=sick?'half':o.eye==='wink'?'sleepy':o.eye;
+  const eyeScale=`<g transform="translate(180 144) scale(1.13) translate(-180 -144)">`;
+  const eyes=mood==='happy'?`<g>${happyEyes(146)}${happyEyes(214)}</g>`:groom?`<g>${groomEyes(146)}${groomEyes(214)}</g>`:`<g class="eye-group">${eyeScale}${eyeSVG(146,143,leftShape,eyeC,b.base,U,reach)}${eyeSVG(214,143,rightShape,eyeC,b.base,U,reach)}</g></g>`;
+  let moodArt='';
+  if(mood==='happy')moodArt=`<ellipse cx="118" cy="172" rx="13" ry="7" fill="#ff9aa8" opacity=".55"/><ellipse cx="242" cy="172" rx="13" ry="7" fill="#ff9aa8" opacity=".55"/><g class="sparkle" style="transform-origin:180px 70px"><path d="M 180 62 a 11 11 0 1 1 11 -17 a 11 11 0 1 1 -11 17Z" fill="#ff8ea0"/></g>`;
+  else if(mood==='groom')moodArt=`<ellipse cx="118" cy="174" rx="14" ry="7.5" fill="#ff9aa8" opacity=".6"/><ellipse cx="242" cy="174" rx="14" ry="7.5" fill="#ff9aa8" opacity=".6"/><path d="M 171 191 q 9 9 18 0" stroke="#4b3b3c" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  else if(mood==='play')moodArt=`<path d="M 174 190 q 6 14 12 0 q -1 15 -6 15 q -5 0 -6 -15Z" fill="#ffb3c1"/><g class="sparkle" fill="#ffd166"><path d="M 106 96 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>`;
+  else if(mood==='eat')moodArt=`<path d="M 174 190 q 6 13 12 0 q -1 14 -6 14 q -5 0 -6 -14Z" fill="#ffb3c1" class="crumb"/>`;
+  else if(mood==='oops')moodArt=`<ellipse cx="118" cy="170" rx="12" ry="6" fill="#ff9aa8" opacity=".55"/><ellipse cx="242" cy="170" rx="12" ry="6" fill="#ff9aa8" opacity=".55"/><path d="M 258 104 q 11 16 0 22 q -11 -6 0 -22Z" fill="#9fd4e8"/><text x="276" y="98" font-size="20" font-weight="800" fill="#f0a72f">!</text>`;
+  else if(mood==='sick')moodArt=`<ellipse cx="116" cy="178" rx="16" ry="9" fill="#ff6f7d" opacity=".5"/><ellipse cx="244" cy="178" rx="16" ry="9" fill="#ff6f7d" opacity=".5"/><g class="sweat" fill="#9fd4e8"><path d="M 268 96 q 10 16 0 23 q -10 -7 0 -23Z"/><path d="M 96 106 q 8 12 0 18 q -8 -6 0 -18Z"/></g><g transform="rotate(20 206 196)"><rect x="201" y="180" width="10" height="38" rx="5" fill="#fff" stroke="#b9a7a2" stroke-width="1.6"/><rect x="204.5" y="194" width="3" height="20" rx="1.5" fill="#ff5a5a"/><circle cx="206" cy="218" r="5.5" fill="#ff5a5a"/></g>`;
+  let extra='';
+  if(p.id==='lively')extra=`<path d="M 172 192 q 8 14 16 0 q -2 16 -8 16 q -6 0 -8 -16Z" fill="#f58e9e"/>`;
+  else if(p.id==='lazy')extra=`<text x="248" y="92" font-size="18" font-weight="800" fill="#9b8bb5" class="sparkle">z</text>`;
+  else if(p.id==='aloof')extra=`<path d="M 168 90 l 6 -12 6 12 -6 5Z" fill="#ffd166" class="sparkle"/>`;
+  else if(p.id==='clingy')extra=`<path d="M 258 160 a 9 9 0 1 1 9 -14 a 9 9 0 1 1 9 14 q -9 10 -18 0Z" fill="#ff8ea0" class="sparkle"/>`;
+  else if(p.id==='glutton')extra=`<text x="246" y="104" font-size="19" class="sparkle">🍗</text>`;
+  else if(p.id==='shy')extra=`<g><ellipse cx="118" cy="176" rx="12" ry="6" fill="#ff8ea0" opacity=".7"/><ellipse cx="242" cy="176" rx="12" ry="6" fill="#ff8ea0" opacity=".7"/><text x="256" y="130" font-size="15" fill="#b98a90" class="sparkle">…</text></g>`;
+  else if(p.id==='diva')extra=`<g class="sparkle"><path d="M 158 76 l 5 -14 8 8 9 -13 9 13 8 -8 5 14Z" fill="#ffd166" stroke="#e0a32c" stroke-width="1.5"/><text x="252" y="106" font-size="16">✨</text></g>`;
+  else extra=`<path d="M 108 112 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#ffd166" class="sparkle"/>`;
+  const belly=o.pregnant?`<ellipse cx="180" cy="290" rx="58" ry="52" fill="${lt}" opacity=".9"/><text x="180" y="300" font-size="20" text-anchor="middle">🤰</text>`:'';
+  /* 尾巴：根粗梢细的实体形状 + 毛边；虎斑/豹猫才有环纹 */
+  const tailD='M 238 296 C 296 312 340 272 336 216 C 334 186 318 166 298 156 L 288 170 C 302 180 312 198 312 218 C 312 256 286 284 246 276Z';
+  const tailRing=tabby||b.pattern==='spotted'?`<g stroke="${dk}" stroke-width="5" stroke-linecap="round" opacity=".5" fill="none"><path d="M 298 284 q 10 -6 16 0"/><path d="M 322 252 q 8 -6 15 -2"/><path d="M 326 216 q 3 -9 11 -8"/></g>`:'';
+  /* 尾巴内侧一道柔光：尾巴是圆的，不是一张扁纸片 */
+  const tailHi=`<path d="M 252 284 C 294 290 326 262 326 222" stroke="#fff" stroke-width="4.5" fill="none" opacity=".13" stroke-linecap="round"/>`;
+  const tail=`<g class="cat-tail"><path d="${tailD}" fill="url(#${U}t)" stroke="${sh}" stroke-width="1.4" stroke-opacity=".35"/>`+fuzz(tailD,b.base,5,.55,3.2)+tailHi+tailRing+`</g>`;
+  /* 头部：比椭圆更接近真猫——脸颊外扩、下巴收窄，两侧带腮毛 */
+  const headD=`M 180 ${148-headRy} C ${180+headRx*.66} ${148-headRy} ${180+headRx} ${148-headRy*.52} ${180+headRx} ${148+headRy*.08} C ${180+headRx} ${148+headRy*.64} ${180+headRx*.56} ${148+headRy} 180 ${148+headRy} C ${180-headRx*.56} ${148+headRy} ${180-headRx} ${148+headRy*.64} ${180-headRx} ${148+headRy*.08} C ${180-headRx} ${148-headRy*.52} ${180-headRx*.66} ${148-headRy} 180 ${148-headRy}Z`;
+  /* 腮毛：两三撮往外翘的毛尖，长毛猫（布偶/缅因/挪威森林）更蓬 */
+  const fluff=b.ear==='fluffy'?1.3:1;
+  const cheekSide=d=>{
+    const x=180+d*(headRx-2),y=148+headRy*.08,k=fluff;
+    return `<path d="M ${x} ${y} q ${d*-10*k} ${8*k} ${d*-9*k} ${21*k} q ${d*6} -1 ${d*10} -6 q ${d*-2} ${6*k} 0 ${11*k} q ${d*7} -4 ${d*11} -12 q ${d*4} 4 ${d*8} 6 q ${d*3} -13 ${d*-8} -22Z" fill="${b.base}"/>`;
+  };
+  const cheek=cheekSide(-1)+cheekSide(1);
+  /* 下巴：一小撮白毛，嘴才不是直接长在脸上 */
+  const chin=`<path d="M 167 198 q 13 8 26 0 q -4 10 -13 10 q -9 0 -13 -10Z" fill="${lt}" opacity=".85"/>`;
+  /* 头顶和身上的毛流：几笔顺着毛向的短线，猫才不是塑料壳 */
+  const furLine=mixHex(b.base,b.dark,.34);
+  const headFur=`<g stroke="${furLine}" stroke-width="2" stroke-linecap="round" opacity=".26" fill="none"><path d="M 166 ${148-headRy+9} q 2 -7 7 -10"/><path d="M 184 ${148-headRy+8} q 4 -6 9 -8"/><path d="M 150 ${148-headRy+15} q 1 -7 5 -11"/><path d="M 200 ${148-headRy+13} q 4 -5 8 -7"/></g>`;
+  const bodyFur=`<g stroke="${furLine}" stroke-width="2.4" stroke-linecap="round" opacity=".24" fill="none"><path d="M 118 226 q 6 10 4 22"/><path d="M 131 242 q 5 10 3 20"/><path d="M 242 226 q -6 10 -4 22"/><path d="M 229 242 q -5 10 -3 20"/><path d="M 112 274 q 5 9 3 18"/><path d="M 248 274 q -5 9 -3 18"/></g>`;
+  const forehead=tabby?`<g stroke="${dk}" stroke-width="7" stroke-linecap="round" opacity=".7"><path d="M 158 92 l -7 -20"/><path d="M 180 86 l 0 -22"/><path d="M 202 92 l 7 -20"/></g>`:'';
+  const cheekStripe=tabby?`<g stroke="${dk}" stroke-width="5" stroke-linecap="round" opacity=".5" fill="none"><path d="M ${180-headRx+8} 150 q 12 3 20 11"/><path d="M ${180+headRx-8} 150 q -12 3 -20 11"/></g>`:'';
+  /* 口鼻：两块胡须垫 + 下巴 + 带鼻孔的鼻头 + 人中 + 嘴 */
+  const muzzle=`<ellipse cx="169" cy="185" rx="15" ry="11" fill="${lt}" opacity=".9"/><ellipse cx="191" cy="185" rx="15" ry="11" fill="${lt}" opacity=".9"/><ellipse cx="180" cy="196" rx="11" ry="6.5" fill="${lt}" opacity=".8"/>`;
+  const nose=`<path d="M 180 170 q -11 -4 -13 2 q 0 7 13 13 q 13 -6 13 -13 q -2 -6 -13 -2Z" fill="url(#${U}n)"/><ellipse cx="175" cy="177.5" rx="2.4" ry="1.4" fill="#7d3543" opacity=".7"/><ellipse cx="185" cy="177.5" rx="2.4" ry="1.4" fill="#7d3543" opacity=".7"/><ellipse cx="177" cy="173" rx="3.4" ry="1.6" fill="#fff" opacity=".5"/>`;
+  const mouth=`<path d="M 180 185 v 6 M 180 191 q -5 8 -15 5 M 180 191 q 5 8 15 5" stroke="#4b3b3c" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const wcol=mixHex(dk,'#ffffff',.62);
+  const whisker=`<g class="whiskers"><g stroke="${wcol}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".9"><path d="M 152 181 q -30 -9 -60 -14"/><path d="M 151 186 q -32 -2 -64 -1"/><path d="M 152 191 q -30 7 -58 16"/><path d="M 208 181 q 30 -9 60 -14"/><path d="M 209 186 q 32 -2 64 -1"/><path d="M 208 191 q 30 7 58 16"/></g>`+
+    `<g stroke="${wcol}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".65"><path d="M 140 116 q -8 -14 -20 -18"/><path d="M 146 114 q -4 -14 -12 -20"/><path d="M 220 116 q 8 -14 20 -18"/><path d="M 214 114 q 4 -14 12 -20"/></g></g>`;
+  const chest=`<path d="M 148 196 q 32 16 64 0 q 14 36 -6 60 q -9 -13 -26 -3 q -17 -11 -26 3 q -20 -24 -6 -60Z" fill="url(#${U}c)"/>`;
+  /* 戴铃铛：项圈 + 铃铛直接画在猫的脖子上。放在猫自己的图层里，所以会跟着猫一起晃，
+     不用再把房间里那个铃铛摆在猫前面（那样铃铛永远对不上脖子） */
+  const wornBell=opts.bell?`<g class="worn-bell" transform="translate(180 226)">
+    <path d="M -56 -4 q 56 18 112 0 l -5 16 q -51 18 -102 0Z" fill="#e86a7a"/>
+    <path d="M -56 -4 q 56 18 112 0" stroke="#fff" stroke-width="3.2" fill="none" opacity=".45"/>
+    <path d="M -7 15 v 9 M 7 15 v 9" stroke="#a88668" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="0" cy="37" r="13.5" fill="#f5c542" stroke="#c98f18" stroke-width="2"/>
+    <path d="M -13 33 q 13 -7 26 0" stroke="#ffe08a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M -13.5 37 h 27" stroke="#a86f12" stroke-width="2.4"/>
+    <circle cx="0" cy="43.5" r="3" fill="#6f4a0e"/>
+    <circle cx="-5" cy="31.5" r="3.4" fill="#fff" opacity=".85"/><circle cx="4" cy="33" r="1.8" fill="#fff" opacity=".6"/>
+  </g>`:'';
+  /* 梳毛：一把粉色梳毛刷从头顶一路梳到后腰，梳下来的毛絮在旁边飘 */
+  const groomBrush=opts.brush?`<g class="groom-fur" fill="none" stroke="${mixHex(b.base,b.light,.5)}" stroke-width="3.2" stroke-linecap="round"><path d="M 278 126 q 12 -9 22 -3"/><path d="M 294 176 q 14 -5 20 6"/><path d="M 286 228 q 15 2 17 14"/></g>`+
+    `<g class="groom-brush">
+      <path d="M 26 -16 L 92 -60" stroke="#c9748c" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 26 -16 L 92 -60" stroke="#f4adc0" stroke-width="8.5" stroke-linecap="round"/>
+      <rect x="-32" y="-13" width="64" height="24" rx="12" fill="#f7bccb" stroke="#d88ba2" stroke-width="2"/>
+      <path d="M -22 -7 q 22 -8 44 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+      <g stroke="#d88ba2" stroke-width="2.8" stroke-linecap="round"><path d="M -22 10 v 13 M -11 10 v 14 M 0 10 v 14 M 11 10 v 14 M 22 10 v 13"/></g>
+      <g fill="#fff" opacity=".9"><circle cx="-22" cy="23" r="1.8"/><circle cx="0" cy="24" r="1.8"/><circle cx="22" cy="23" r="1.8"/></g>
+    </g>`:'';
+  /* 看小人书：摊开的书举在胸前（原来那个 📖 图标正好盖在猫眼睛上） */
+  const heldBook=opts.book?`<g class="held-book" transform="translate(180 276)">
+    <path d="M -48 0 q 24 -15 48 0 q 24 -15 48 0 v 36 q -24 -13 -48 0 q -24 -13 -48 0Z" fill="#fffdf9" stroke="#d8b79a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 0 0 v 36" stroke="#d8b79a" stroke-width="2.4"/>
+    <g stroke="#c9b3a6" stroke-width="2.2" stroke-linecap="round"><path d="M -35 9 h 21 M -35 18 h 21 M -35 27 h 14 M 14 9 h 21 M 14 18 h 21 M 14 27 h 14"/></g>
+    <path d="M -50 3 q 25 -17 50 0 q 25 -17 50 0" fill="none" stroke="#f2a0b5" stroke-width="5.5" stroke-linecap="round"/>
+  </g>`:'';
+  return `<svg viewBox="0 0 360 360" overflow="visible" xmlns="http://www.w3.org/2000/svg" aria-label="小猫预览">
+    ${catDefs(b,U)}
+    <ellipse cx="180" cy="348" rx="100" ry="10" fill="#000" opacity=".09"/>
+    <g transform="translate(180 348) scale(${sz}) translate(-180 -348)">
+      ${tail}
+      ${back}
+      <g class="cat-body">
+        ${haunch}
+        <path d="${bodyD}" fill="url(#${U}b)" stroke="${sh}" stroke-width="1.6" stroke-opacity=".4"/>
+        ${fuzz(bodyD,b.base,6,.55,3.4)}
+        ${bodyFur}
+        <path d="M 178 172 C 140 172 114 208 112 252" stroke="#fff" stroke-width="6" fill="none" opacity=".12" stroke-linecap="round"/>
+        <ellipse cx="164" cy="226" rx="42" ry="34" fill="#fff" opacity=".1"/>
+        ${points}${bicolor}${calico}${spotted}${mixPatch(o,'body')}${belly}
+        <ellipse cx="180" cy="284" rx="44" ry="48" fill="${lt}" opacity=".72"/>
+        ${chest}
+        ${stripes}
+        <ellipse cx="180" cy="206" rx="48" ry="13" fill="#000" opacity=".1"/>
+      </g>
+      ${front}
+      <g class="cat-head ${mood==='eat'?'eat-head':''}${jump?' jmp-head':''}${groom?' groom-head':''}">
+        ${earPath('l',b,headRx,headRy,U)}${earPath('r',b,headRx,headRy,U)}
+        ${cheek}
+        <path d="${headD}" fill="url(#${U}h)" stroke="${sh}" stroke-width="1.6" stroke-opacity=".4"/>
+        ${fuzz(headD,b.base,6,.55,3.4)}
+        ${headFur}
+        ${b.pattern==='bicolor'?`<path d="M 112 118 q 24 -30 56 -18 q -12 30 -38 42 q -22 8 -18 -24Z" fill="${dk}"/>`:''}
+        ${b.pattern==='points'?`<ellipse cx="180" cy="163" rx="48" ry="40" fill="${dk}" opacity=".16"/>`:''}
+        ${b.pattern==='calico'?`<path d="M 112 112 q 26 -22 50 -8 q -6 26 -32 32 q -24 -4 -18 -24Z" fill="${b.orange}"/><path d="M 232 108 q 20 12 14 36 q -28 6 -40 -18 q 6 -22 26 -18Z" fill="${dk}" opacity=".9"/>`:''}
+        ${b.pattern==='spotted'?`<g fill="${dk}" opacity=".75"><ellipse cx="122" cy="128" rx="9" ry="7" transform="rotate(25 122 128)"/><ellipse cx="240" cy="126" rx="9" ry="7" transform="rotate(-25 240 126)"/><ellipse cx="150" cy="96" rx="7" ry="6"/><ellipse cx="212" cy="94" rx="7" ry="6"/></g>`:''}
+        ${mixPatch(o,'head')}
+        <path d="M 174 ${Math.round(148-headRy+5)} q 4 -20 18 -17 q -9 7 -7 18Z" fill="${b.base}"/>
+        ${forehead}${cheekStripe}
+        ${muzzle}${chin}
+        <ellipse cx="${180-headRx*.62}" cy="178" rx="14" ry="7" fill="#ff9aa8" opacity=".3"/>
+        <ellipse cx="${180+headRx*.62}" cy="178" rx="14" ry="7" fill="#ff9aa8" opacity=".3"/>
+        ${eyes}
+        <g fill="${dk}" opacity=".35"><circle cx="163" cy="183" r="1.4"/><circle cx="169" cy="189" r="1.4"/><circle cx="191" cy="183" r="1.4"/><circle cx="197" cy="189" r="1.4"/></g>
+        ${nose}${mouth}
+        ${p.id==='lazy'?'':`<path d="M 167 196 q 13 8 26 0" stroke="#4b3b3c" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".45"/>`}
+        ${whisker}
+        ${extra}${moodArt}
+      </g>
+      ${reachArms}${wornBell}${heldBook}${groomBrush}
+    </g>
+  </svg>`;
+}
+window.HarborCat={renderCat(c){return catSVG(c||{},'');},BREEDS:BREEDS,PAWS:PAWS,EYES:EYES,EYE_COLORS:EYE_COLORS,PERSONS:PERSONS};
+})();</script>
+<script>/* 狗渲染器：从 dog0 源码提取，IIFE 隔离 */
+(function(){
+/* ==================== 基础数据：犬种 / 耳朵 / 眼睛 / 毛色 / 性格 / 房间 / 用品 ==================== */
+const STORE_KEY = 'wang_studio_v2';
 
+/* 12 个犬种：每种都有独立的体型比例、耳朵、尾巴与毛色花纹，不做「换皮」 */
+const BREEDS = [
+  {id:'golden', name:'金毛寻回犬', en:'Golden Retriever', desc:'温柔大暖汪', base:'#dfa152', light:'#f7d398', dark:'#b2732d', pattern:'golden', ear:'floppy', tail:'plume', size:1.08, legs:1.0, long:1.0, fluff:.9, eyeColor:'honey', eye:'puppy'},
+  {id:'corgi', name:'威尔士柯基', en:'Welsh Corgi', desc:'短腿小电臀', base:'#dd8b3d', light:'#fbe9d2', dark:'#aa5f20', pattern:'corgi', ear:'pointed', tail:'stub', size:.86, legs:.56, long:1.14, fluff:.62, eyeColor:'dark', eye:'round'},
+  {id:'shiba', name:'柴犬', en:'Shiba Inu', desc:'微笑小狐狸', base:'#df9346', light:'#fff2e0', dark:'#ae6624', pattern:'shiba', ear:'pointed', tail:'curl', size:.95, legs:.95, long:1.0, fluff:.72, eyeColor:'dark', eye:'almond'},
+  {id:'husky', name:'西伯利亚雪橇犬', en:'Siberian Husky', desc:'蓝眼小话痨', base:'#6c7885', light:'#f7f3ec', dark:'#3b4552', pattern:'mask', ear:'pointed', tail:'plume', size:1.05, legs:1.02, long:1.04, fluff:.96, eyeColor:'ice', eye:'almond'},
+  {id:'border', name:'边境牧羊犬', en:'Border Collie', desc:'飞盘小天才', base:'#302d2e', light:'#fffdf8', dark:'#181617', pattern:'bicolor', ear:'half', tail:'plume', size:1.0, legs:1.02, long:1.03, fluff:.7, eyeColor:'dark', eye:'bright'},
+  {id:'lab', name:'拉布拉多', en:'Labrador Retriever', desc:'憨憨干饭王', base:'#ddb47b', light:'#f8e2bd', dark:'#ad824e', pattern:'solid', ear:'floppy', tail:'otter', size:1.1, legs:.98, long:1.05, fluff:.38, eyeColor:'dark', eye:'soft'},
+  {id:'samoyed', name:'萨摩耶', en:'Samoyed', desc:'微笑小棉花', base:'#f6efe4', light:'#ffffff', dark:'#d8cbbb', pattern:'samoyed', ear:'pointed', tail:'curl', size:1.05, legs:1.0, long:1.02, fluff:1.28, eyeColor:'dark', eye:'round'},
+  {id:'poodle', name:'贵宾犬', en:'Poodle', desc:'卷毛小机灵', base:'#b77b52', light:'#e4b98f', dark:'#895735', pattern:'poodle', ear:'curly', tail:'pom', size:.9, legs:1.04, long:.95, fluff:1.18, eyeColor:'dark', eye:'round'},
+  {id:'shepherd', name:'德国牧羊犬', en:'German Shepherd', desc:'帅气大保镖', base:'#9f6b3d', light:'#e9c79d', dark:'#38281c', pattern:'shepherd', ear:'pointed', tail:'sabre', size:1.12, legs:1.03, long:1.05, fluff:.7, eyeColor:'dark', eye:'bright'},
+  {id:'dachshund', name:'腊肠犬', en:'Dachshund', desc:'长条小热狗', base:'#8c5030', light:'#c88c5f', dark:'#5a2f1a', pattern:'dachshund', ear:'long', tail:'sabre', size:.82, legs:.52, long:1.28, fluff:.3, eyeColor:'dark', eye:'puppy'},
+  {id:'frenchie', name:'法国斗牛犬', en:'French Bulldog', desc:'蝙蝠耳小憨憨', base:'#d7c2a6', light:'#f8ecdb', dark:'#a1886c', pattern:'frenchie', ear:'bat', tail:'stub', size:.88, legs:.78, long:.94, fluff:.25, eyeColor:'dark', eye:'round'},
+  {id:'dalmatian', name:'斑点狗', en:'Dalmatian', desc:'元气小斑点', base:'#fbf8f2', light:'#ffffff', dark:'#2c2725', pattern:'spots', ear:'floppy', tail:'sabre', size:1.03, legs:1.03, long:1.04, fluff:.3, eyeColor:'dark', eye:'bright'}
+];
+const BREED_BY_ID = Object.fromEntries(BREEDS.map(b=>[b.id,b]));
+
+const EARS = [
+  {id:'floppy', name:'垂耳', desc:'温柔乖巧大垂耳'},
+  {id:'pointed', name:'立耳', desc:'精神抖擞小雷达'},
+  {id:'half', name:'半立耳', desc:'耳尖折下来一点'},
+  {id:'long', name:'长垂耳', desc:'走起路来一甩一甩'},
+  {id:'bat', name:'蝙蝠耳', desc:'圆圆大大像小蝙蝠'},
+  {id:'curly', name:'卷卷耳', desc:'蓬松卷毛小耳朵'}
+];
+
+const EYES = [
+  {id:'round', name:'圆亮杏眼', desc:'湿漉漉的大眼睛'},
+  {id:'soft', name:'温柔垂眼', desc:'眼尾下垂超会撒娇'},
+  {id:'almond', name:'机灵杏眼', desc:'聪明又精神'},
+  {id:'happy', name:'笑眯眯眼', desc:'开心成两道月牙'},
+  {id:'sparkle', name:'星星眼', desc:'眼睛里闪着期待'},
+  {id:'wink', name:'俏皮眨眼', desc:'左眼眨一下'},
+  {id:'puppy', name:'无辜狗狗眼', desc:'这谁顶得住呀'},
+  {id:'sleepy', name:'困困眼', desc:'随时都能睡着'},
+  {id:'heart', name:'爱心眼', desc:'满眼都是你'},
+  {id:'bright', name:'炯炯有神', desc:'专注盯着飞盘'}
+];
+
+const EYE_COLORS = [
+  {id:'dark', name:'深棕栗', c1:'#74492a', c2:'#3c2515'},
+  {id:'amber', name:'琥珀', c1:'#c9882f', c2:'#845213'},
+  {id:'honey', name:'蜂蜜', c1:'#e0a64f', c2:'#a16b22'},
+  {id:'hazel', name:'榛果', c1:'#9b6d3f', c2:'#5d3c20'},
+  {id:'black', name:'墨黑', c1:'#3d312b', c2:'#17120f'},
+  {id:'ice', name:'冰蓝', c1:'#8fc9ea', c2:'#4a8fbe'},
+  {id:'lake', name:'湖水蓝', c1:'#63b3d2', c2:'#2d7e9f'},
+  {id:'jade', name:'翡翠绿', c1:'#72b375', c2:'#3c7b49'},
+  {id:'gold', name:'流金', c1:'#e4b84e', c2:'#a77a1f'},
+  {id:'teal', name:'松石绿', c1:'#5bb8a8', c2:'#2b8579'},
+  {id:'odd1', name:'鸳鸯眼', desc:'一蓝一棕', odd:['#7cbde2','#6a4428']},
+  {id:'odd2', name:'蓝金异瞳', desc:'一蓝一金', odd:['#7cbde2','#d9a441']}
+];
+const EYE_COLOR_BY_ID = Object.fromEntries(EYE_COLORS.map(c=>[c.id,c]));
+
+const COATS = [
+  {id:'natural', name:'原生毛色', desc:'犬种本来的颜色', base:'', light:'', dark:''},
+  {id:'cream', name:'奶油白', desc:'软乎乎的奶fufu', base:'#f3e4cf', light:'#fffaf2', dark:'#d4bda0'},
+  {id:'caramel', name:'焦糖色', desc:'甜甜的焦糖布丁', base:'#d88d52', light:'#f6caa0', dark:'#a96332'},
+  {id:'chocolate', name:'巧克力', desc:'浓郁丝滑深棕', base:'#7c4f34', light:'#b57f59', dark:'#4b2b1a'},
+  {id:'charcoal', name:'曜石黑', desc:'黑亮有光泽', base:'#403935', light:'#7a6e66', dark:'#1e1a17'},
+  {id:'silver', name:'银灰色', desc:'清冷高级灰', base:'#adb3b8', light:'#e7e9eb', dark:'#747b83'},
+  {id:'gold', name:'麦穗金', desc:'阳光晒过的金色', base:'#e5b35d', light:'#fae1ae', dark:'#b37f33'},
+  {id:'snow', name:'雪白色', desc:'干净蓬松的白', base:'#f6f1e9', light:'#ffffff', dark:'#d5ccbf'},
+  {id:'red', name:'赤棕色', desc:'温暖红棕小猎手', base:'#b25b30', light:'#e49a68', dark:'#763619'},
+  {id:'blue', name:'蓝灰色', desc:'雾蒙蒙的蓝灰', base:'#8798a8', light:'#c9d5e0', dark:'#596a7a'}
+];
+const COAT_BY_ID = Object.fromEntries(COATS.map(c=>[c.id,c]));
+
+const PERSONALITIES = [
+  {id:'active', name:'活力四射', desc:'飞盘必须追到手', names:['飞飞','闪电','冲冲','跳跳']},
+  {id:'foodie', name:'干饭小能手', desc:'听见开袋声就冲来', names:['饭饭','肉松','咕噜','干干']},
+  {id:'velcro', name:'粘人小跟班', desc:'你走哪它跟哪', names:['糖糖','贴贴','小尾巴','抱抱']},
+  {id:'naughty', name:'拆家小能手', desc:'拖鞋和沙发都危险', names:['皮皮','闹闹','小坏','淘淘']},
+  {id:'smart', name:'聪明小学霸', desc:'教三遍就学会', names:['博士','机灵','小智','点点']},
+  {id:'silly', name:'憨憨乐天派', desc:'摇着尾巴没烦恼', names:['憨憨','乐乐','阿福','傻根']},
+  {id:'shy', name:'胆小撒娇精', desc:'只对你一个人软', names:['羞羞','躲躲','糯米','软软']},
+  {id:'guardian', name:'沉稳护卫汪', desc:'有它在就有安全感', names:['将军','阿忠','大壮','石头']}
+];
+const PERSON_BY_ID = Object.fromEntries(PERSONALITIES.map(p=>[p.id,p]));
+
+const NAMES = ['元宝','麦麦','豆包','可乐','糯米','团子','年糕','奶盖','芝麻','汤圆','阿福','来福','大福','小满','多多','球球','可可','乐乐','米粒','花卷','肉松','蛋黄','栗子','土豆','地瓜','桃桃','夏天','初一','十五','乖乖','布丁','雪球'];
+const NAME_BY_BREED = {
+  golden:['元宝','麦麦','阳光','大黄'], corgi:['屁桃','短腿','薯条','电臀'], shiba:['柴柴','小狐','橘子','阿柴'],
+  husky:['二哈','雪狼','蓝眼','拆拆'], border:['边边','飞盘','警长','小博'], lab:['拉布','多多','憨憨','饭饭'],
+  samoyed:['雪球','棉花','微笑','白团'], poodle:['卷卷','泰迪','咖啡','毛球'], shepherd:['将军','黑背','阿sir','保镖'],
+  dachshund:['长条','热狗','腊腊','肠肠'], frenchie:['法法','猪猪','憨豆','蝙蝠'], dalmatian:['点点','斑斑','奥利','花花']
+};
+
+const ROOMS = [
+  {id:'sunny', name:'阳光客厅', art:'living', wall:'#fff1df', wall2:'#ffe0c2', floor:'#e2bd92', floor2:'#cfa373', accent:'#ee8641', sky:'#bfe7fb', sky2:'#eaf8ff', view:'park', extra:'frames'},
+  {id:'cabin', name:'原木小屋', art:'cabin', wall:'#c99562', wall2:'#b17c4c', floor:'#a9764b', floor2:'#8d5f3a', accent:'#e9a14d', sky:'#d6ecf7', sky2:'#f4fbff', view:'snow'},
+  {id:'tatami', name:'和风榻榻米', art:'tatami', wall:'#f5ecd9', wall2:'#e9dcc3', floor:'#d9c489', floor2:'#c8b071', accent:'#7fa37a', sky:'#f9e7c8', sky2:'#fff7e6', view:'garden'},
+  {id:'loft', name:'工业风阁楼', art:'loft', wall:'#b98a70', wall2:'#a6765d', floor:'#9d938a', floor2:'#857b73', accent:'#e08b45', sky:'#9fd1eb', sky2:'#e6f6ff', view:'city'},
+  {id:'retro', name:'复古餐吧', art:'retro', wall:'#f4e2cd', wall2:'#e8cdb1', floor:'#d8c9b8', floor2:'#bcae9d', accent:'#df6d4e', sky:'#8fd0dd', sky2:'#dff6f8', view:'street'},
+  {id:'cloud', name:'云朵宠物房', art:'cloud', wall:'#eaf5fc', wall2:'#d5eaf8', floor:'#dbe6ef', floor2:'#c5d5e2', accent:'#6fb3db', sky:'#a9d8f4', sky2:'#eef9ff', view:'clouds'},
+  {id:'mint', name:'玻璃花房', art:'greenhouse', wall:'#e2f3ea', wall2:'#cfe9db', floor:'#d7c8ab', floor2:'#bfae8e', accent:'#4f9e7c', sky:'#bfe9e0', sky2:'#f0fbf7', view:'garden'},
+  {id:'book', name:'复古书房', art:'book', wall:'#dfe4d0', wall2:'#c9d2b6', floor:'#a9744a', floor2:'#8b5a36', accent:'#c47a3c', sky:'#f2dfb8', sky2:'#fff6df', view:'lamp'},
+  {id:'bakery', name:'奶油烘焙坊', art:'living', wall:'#ffe9e0', wall2:'#ffd6c8', floor:'#e9d0ba', floor2:'#d4b699', accent:'#f18d7a', sky:'#ffe4c2', sky2:'#fff9ee', view:'park', extra:'bakery'},
+  {id:'coffee', name:'咖啡书屋', art:'living', wall:'#ead8c4', wall2:'#d8bfa5', floor:'#b58660', floor2:'#966b48', accent:'#a66c42', sky:'#d6e8ef', sky2:'#f6fcff', view:'street', extra:'shelf'},
+  {id:'yard', name:'草坪后院', art:'outdoor', scene:'park', floor:'#86c76c', floor2:'#69ae57', accent:'#f0b04b', sky:'#8fd0f2', sky2:'#e3f6ff'},
+  {id:'beach', name:'海边木屋', art:'outdoor', scene:'beach', floor:'#e8d2a8', floor2:'#cdb286', accent:'#ef8d65', sky:'#7fc8ee', sky2:'#e4f7ff'},
+  {id:'snow', name:'雪山营地', art:'outdoor', scene:'snow', floor:'#eaf2f8', floor2:'#cfdeea', accent:'#e07c55', sky:'#a9cdeb', sky2:'#eef7ff'},
+  {id:'forest', name:'森林营地', art:'outdoor', scene:'forest', floor:'#7cae65', floor2:'#5f9250', accent:'#e6a14e', sky:'#a8d8e8', sky2:'#e5f5f2'},
+  {id:'meadow', name:'向日葵花田', art:'outdoor', scene:'meadow', floor:'#9bc861', floor2:'#7cae4c', accent:'#f2c23f', sky:'#8fd2f5', sky2:'#ecf9ff'},
+  {id:'lake', name:'湖畔露台', art:'outdoor', scene:'lake', floor:'#c99d72', floor2:'#ae8157', accent:'#f0a85b', sky:'#8cc9ea', sky2:'#f0faff'},
+  {id:'autumn', name:'秋日公园', art:'outdoor', scene:'autumn', floor:'#c7a76f', floor2:'#b08e58', accent:'#e07a3f', sky:'#f5d9b0', sky2:'#fff3e2'},
+  {id:'sakura', name:'樱花庭院', art:'outdoor', scene:'sakura', floor:'#a8cd7c', floor2:'#8bb765', accent:'#f29aae', sky:'#bfe3f8', sky2:'#fff0f5'},
+  {id:'night', name:'星空露台', art:'outdoor', scene:'night', floor:'#b39578', floor2:'#95795f', accent:'#f6c25a', sky:'#232f58', sky2:'#53649a'},
+  {id:'ranch', name:'田园牧场', art:'outdoor', scene:'ranch', floor:'#95c062', floor2:'#79a54d', accent:'#d96d4b', sky:'#8cccef', sky2:'#e9f7ff'}
+];
+const ROOM_BY_ID = Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+
+/* 27 件狗狗专属用品：全部是狗窝、牵引、嗅闻、巡回、磨牙、鲜食这类真狗会用到的东西
+   w 已按「能容纳最大体型狗狗」放大，配合场景里略微缩小的狗；首次购买时还会自动找一个不压住已有家具的位置 */
+const ITEMS = [
+  {id:'kennel', group:'basic', name:'实木狗屋', desc:'专属小别墅', price:150, x:136, y:524, w:206},
+  {id:'crate', group:'basic', name:'航空箱', desc:'睡觉出门都安心', price:110, x:880, y:516, w:154},
+  {id:'pen', group:'basic', name:'游戏围栏', desc:'圈出安全小天地', price:75, x:700, y:526, w:178},
+  {id:'bed', group:'basic', name:'记忆棉狗窝', desc:'托着关节睡好觉', price:90, x:320, y:522, w:152},
+  {id:'bowl', group:'basic', name:'陶瓷食盆', desc:'干饭专用', price:45, x:458, y:538, w:86},
+  {id:'water', group:'basic', name:'陶瓷水碗', desc:'每天换新鲜水', price:35, x:546, y:540, w:80},
+  {id:'pad', group:'basic', name:'草坪尿垫', desc:'定点上厕所', price:55, x:650, y:545, w:136},
+  {id:'bone', group:'basic', name:'磨牙大骨', desc:'磨牙解压不拆家', price:35, x:772, y:548, w:84},
+  {id:'leash', group:'basic', name:'牵引绳', desc:'出门散步必备', price:40, x:108, y:300, w:88, wall:true},
+
+  {id:'slowbowl', group:'adv', name:'慢食碗', desc:'防噎防胀气', price:50, x:424, y:474, w:86},
+  {id:'fountain', group:'adv', name:'循环饮水机', desc:'流动的水更爱喝', price:70, x:520, y:478, w:98},
+  {id:'foodbin', group:'adv', name:'储粮桶', desc:'锁住粮香防潮', price:65, x:610, y:466, w:98},
+  {id:'tub', group:'adv', name:'宠物浴盆', desc:'洗澡变乖了', price:80, x:300, y:548, w:168},
+  {id:'toybox', group:'adv', name:'玩具收纳篮', desc:'玩具各回各家', price:60, x:856, y:552, w:112},
+  {id:'sofa', group:'adv', name:'宠物小沙发', desc:'专属宝座', price:95, x:500, y:510, w:184},
+  {id:'stairs', group:'adv', name:'宠物楼梯', desc:'保护脊椎关节', price:85, x:716, y:486, w:136},
+  {id:'coolingmat', group:'adv', name:'冰感凉垫', desc:'夏天趴着降温', price:55, x:264, y:552, w:140},
+  {id:'treatjar', group:'adv', name:'零食罐', desc:'摇一摇就来', price:45, x:892, y:474, w:74},
+
+  {id:'tennis', group:'play', name:'网球', desc:'巡回捡球最爱', price:30, x:544, y:554, w:58},
+  {id:'frisbee', group:'play', name:'软飞盘', desc:'接盘小能手', price:35, x:604, y:554, w:78},
+  {id:'rope', group:'play', name:'棉绳拔河', desc:'一起用力拉', price:30, x:666, y:554, w:78},
+  {id:'duck', group:'play', name:'发声小黄鸭', desc:'一捏就嘎嘎响', price:35, x:724, y:554, w:66},
+  {id:'kong', group:'play', name:'漏食 Kong', desc:'塞零食慢慢舔', price:45, x:778, y:554, w:64},
+  {id:'snuffle', group:'play', name:'嗅闻毯', desc:'用鼻子找零食', price:55, x:862, y:554, w:124},
+  {id:'chicken', group:'play', name:'冻干鸡肉', desc:'训练奖励神器', price:30, x:346, y:556, w:72},
+  {id:'salmon', group:'play', name:'三文鱼粒', desc:'美毛小零食', price:35, x:414, y:556, w:72},
+  {id:'biscuit', group:'play', name:'奶酪饼干', desc:'咔嚓咔嚓', price:25, x:480, y:556, w:68}
+];
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i=>[i.id, i]));
+const ITEM_GROUPS = {
+  basic: ['kennel','crate','pen','bed','bowl','water','pad','bone','leash'],
+  adv: ['slowbowl','fountain','foodbin','tub','toybox','sofa','stairs','coolingmat','treatjar'],
+  play: ['tennis','frisbee','rope','duck','kong','snuffle','chicken','salmon','biscuit']
+};
+const ITEM_ORDER = ['kennel','crate','pen','bed','bowl','water','pad','bone','leash','slowbowl','fountain','foodbin','tub','toybox','sofa','stairs','coolingmat','treatjar','tennis','frisbee','rope','duck','kong','snuffle','chicken','salmon','biscuit'];
+
+const STEPS = ['选犬种','选耳朵','选眼睛','选瞳色','选毛色','取名字','选庭院','基础用品','进阶用品','玩具零食'];
+
+const DISEASES = [
+  {id:'cold', name:'着凉感冒', sym:'老打喷嚏、流清鼻涕', med:'感冒冲剂', price:30},
+  {id:'stomach', name:'肠胃不适', sym:'软便、没什么胃口', med:'宠物益生菌', price:35},
+  {id:'skin', name:'皮肤湿疹', sym:'一直挠痒痒、掉毛', med:'皮肤喷剂', price:40},
+  {id:'fever', name:'发烧', sym:'鼻头干热、没精神', med:'退烧药', price:45},
+  {id:'earmite', name:'耳螨', sym:'总甩头、挠耳朵', med:'洗耳液', price:40},
+  {id:'dental', name:'牙结石', sym:'口气重、不爱咬硬东西', med:'洁牙凝胶', price:35}
+];
+const DIAG_FEE = 15;
+
+/* 彩蛋/行动提示语 */
+const MOOD_WORDS = {
+  idle: ['悠闲地待着','在房间里巡逻','竖着耳朵听动静','歪头看着你'],
+  run: ['撒欢奔跑中～'], jump: ['蹦蹦跳跳接球球！'], sleep: ['蜷成一团呼呼大睡'], eat: ['埋头认真干饭'], drink: ['吧嗒吧嗒喝水'],
+  pet: ['被摸得眯起眼睛'], groom: ['享受梳毛，好舒服～'], bath: ['洗澡搓出满身泡泡'], walk: ['牵好绳子出门散步啦'],
+  howl: ['仰头嗷呜～'], paw: ['伸出爪子跟你握手'], beg: ['坐得笔直等投喂'], spin: ['开心地转圈圈'], sniff: ['低头认真闻来闻去'],
+  fetch: ['把网球叼回来啦！'], frisbee: ['跳起来接住飞盘！'], tug: ['咬住棉绳不松口'], squeak: ['嘎嘎！小黄鸭在响'], lick: ['抱着 Kong 慢慢舔'],
+  chew: ['安心啃着磨牙骨'], kennel: ['回自己的小别墅休息'], crate: ['乖乖钻进航空箱'], sip: ['喝循环饮水机的活水'], lounge: ['霸占小沙发'], cool: ['趴在凉垫上降温'],
+  stairs: ['在宠物楼梯上跑上跑下'], sniffmat: ['在嗅闻毯里找零食'], treat: ['咔嚓咔嚓吃冻干'], salmon: ['细嚼慢咽三文鱼粒'], biscuit: ['一口一个奶酪饼干'],
+  potty: ['在尿垫上乖乖上厕所'], pee: ['在尿垫上尿尿'], cleanPad: ['把尿垫收拾干净'], accident: ['哎呀，没憋住……'], playbow: ['撅着屁股邀请你玩'], train: ['认真听口令训练']
+};
+
+/* ==================== 犬只绘制引擎（简笔卡通：圆形/胶囊/三角等基础形状拼装 + 夸张卡通动作） ==================== */
+const TAU = Math.PI * 2;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerpN = (a,b,t)=>a+(b-a)*t;
+const INK = '#4a3226';   // 统一暖棕描边色
+const CREAM = '#fffaf2';
+const OW = 4.2;          // 主描边粗细（局部坐标）
+
+function hexRgb(hex){
+  let h = String(hex || '#888888');
+  if(h.startsWith('rgb')){ const m = h.match(/[\d.]+/g) || [136,136,136]; return [Math.round(+m[0])||0, Math.round(+m[1])||0, Math.round(+m[2])||0]; }
+  h = h.replace('#','');
+  if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  const n = parseInt(h,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function shade(hex,amt){
+  const [r,g,b] = hexRgb(hex);
+  const t = amt<0 ? 0 : 255, p = Math.abs(amt);
+  const f = v => Math.round(v+(t-v)*p);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function rgba(hex,a){
+  const [r,g,b] = hexRgb(hex);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function mixHex(a,b,t){
+  const A = hexRgb(a), B = hexRgb(b);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+function dogRng(seed){
+  let s = (seed>>>0) || 1;
+  return ()=>{ s = (s*1664525 + 1013904223)>>>0; return s/4294967296; };
+}
+function dogSeed(d){
+  const str = (d.id||'dog')+(d.breed||'')+(d.coat||'')+(d.ear||'');
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619); }
+  return h>>>0;
+}
+
+function getBreed(d){ return BREED_BY_ID[d && d.breed] || BREEDS[0]; }
+function palOf(d){
+  const b = getBreed(d);
+  const coat = COAT_BY_ID[d && d.coat] || COATS[0];
+  const custom = coat.id !== 'natural';
+  const base = custom ? coat.base : b.base;
+  const light = custom ? coat.light : b.light;
+  const dark = custom ? coat.dark : b.dark;
+  return {base, light, dark, pattern:b.pattern, custom, coat:coat.id};
+}
+function earOf(d){ return (d && d.ear) || getBreed(d).ear; }
+function eyeOf(d){ return (d && d.eye) || getBreed(d).eye; }
+function eyeColorOf(d){ return (d && d.eyeColor) || getBreed(d).eyeColor; }
+function persOf(d){ return PERSON_BY_ID[d && d.personality] || PERSONALITIES[0]; }
+
+/* 把配色扩成卡通用的几档纯色：主色 / 奶油色（口鼻肚皮爪子）/ 远侧暗色 */
+function tonal(pal){
+  const cream = mixHex(pal.light, CREAM, .4);
+  return {
+    base: pal.base, light: pal.light, dark: pal.dark, pat: pal.pattern,
+    cream,
+    far: shade(pal.base, -.15),
+    farCream: shade(cream, -.16),
+    ink: INK
+  };
+}
+
+function dogProps(d,o){
+  const b = getBreed(d);
+  const baby = !!(o && o.baby);
+  const size = b.size * (baby ? .74 : 1);
+  const legsF = b.legs * (baby ? .9 : 1);
+  const legsH = 76 * legsF;
+  const long = b.long * (baby ? .92 : 1);
+  const L = 64 * long;
+  const bh = 92 * (0.9 + b.size*0.1);
+  const yb = -(legsH + bh*.46);
+  const headK = (baby ? 1.2 : 1.06) - (b.size-1)*.3;
+  const hr = 45 * headK;
+  return {b, baby, size, legsF, legsH, long, L, bh, yb, fluff:b.fluff*(baby?.82:1), headK, hr};
+}
+
+/* ==================== 基础图形工具 ==================== */
+function pEll(ctx,x,y,rx,ry,rot){ ctx.beginPath(); ctx.ellipse(x,y,Math.abs(rx),Math.abs(ry),rot||0,0,TAU); }
+function pRR(ctx,x,y,w,h,r){
+  r = Math.max(0, Math.min(r, Math.abs(w)/2, Math.abs(h)/2));
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+function pHeart(ctx,x,y,r){
+  ctx.beginPath(); ctx.moveTo(x,y+r*.9);
+  ctx.bezierCurveTo(x-r*1.3,y+r*.1,x-r*.85,y-r*.95,x,y-r*.32);
+  ctx.bezierCurveTo(x+r*.85,y-r*.95,x+r*1.3,y+r*.1,x,y+r*.9);
+  ctx.closePath();
+}
+function drawHeartShape(ctx,x,y,r){ pHeart(ctx,x,y,r); }
+function starPath(ctx,x,y,r,innerRatio,points){
+  points = points || 4;
+  ctx.beginPath();
+  for(let i=0;i<points*2;i++){
+    const a = -Math.PI/2 + i*Math.PI/points;
+    const rr = i%2 ? r*(innerRatio||.45) : r;
+    const px = x+Math.cos(a)*rr, py = y+Math.sin(a)*rr;
+    i ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+  }
+  ctx.closePath();
+}
+function fillInk(ctx, fill, ow){
+  ctx.fillStyle = fill; ctx.fill();
+  if(ow){ ctx.strokeStyle = INK; ctx.lineWidth = ow; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
+}
+function ell(ctx,x,y,rx,ry,rot,fill,ow){ pEll(ctx,x,y,rx,ry,rot); fillInk(ctx,fill,ow); }
+function rr(ctx,x,y,w,h,r,fill,ow){ pRR(ctx,x,y,w,h,r); fillInk(ctx,fill,ow); }
+function ln(ctx,x1,y1,x2,y2,w,col){
+  ctx.save(); ctx.strokeStyle = col || INK; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+/* 多个简单形状合成一个带统一外描边的剪影：先一起描粗边，再一起填色 */
+function union(ctx, parts, ow){
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = ow*2;
+  for(const p of parts){ p.path(); ctx.stroke(); }
+  for(const p of parts){ p.path(); ctx.fillStyle = p.fill; ctx.fill(); }
+  ctx.restore();
+}
+/* 描边圆管：粗线做轮廓 + 细线做主体色（尾巴 / 绳 / 弯臂） */
+function tube(ctx, pathFn, w, fill, ow){
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = w + ow*2; pathFn(); ctx.stroke();
+  ctx.strokeStyle = fill; ctx.lineWidth = w; pathFn(); ctx.stroke();
+  ctx.restore();
+}
+function puff(ctx,x,y,r,alpha){
+  if(alpha<=.02 || r<=.4) return;
+  ctx.save(); ctx.globalAlpha *= clamp(alpha,0,1);
+  union(ctx, [
+    {path:()=>pEll(ctx, x, y, r, r*.82), fill:'#fbf1e2'},
+    {path:()=>pEll(ctx, x+r*.8, y+r*.14, r*.68, r*.56), fill:'#fbf1e2'},
+    {path:()=>pEll(ctx, x-r*.74, y+r*.2, r*.6, r*.5), fill:'#fbf1e2'}
+  ], 3);
+  ctx.restore();
+}
+function drop(ctx,x,y,r,alpha,fill){
+  ctx.save(); ctx.globalAlpha *= clamp(alpha,0,1);
+  ctx.beginPath(); ctx.moveTo(x, y-r*1.5);
+  ctx.bezierCurveTo(x+r*.95, y-r*.3, x+r*.85, y+r*.55, x, y+r*.7);
+  ctx.bezierCurveTo(x-r*.85, y+r*.55, x-r*.95, y-r*.3, x, y-r*1.5);
+  ctx.closePath(); ctx.fillStyle = fill || '#a9dcf7'; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.1, r*.34); ctx.lineJoin = 'round'; ctx.stroke();
+  ell(ctx, x-r*.28, y+r*.05, r*.24, r*.34, .2, 'rgba(255,255,255,.72)', 0);
+  ctx.restore();
+}
+
+/* ==================== 小道具（同样用基础形状画） ==================== */
+function drawTennisBall(ctx,x,y,r){
+  ctx.save();
+  ell(ctx, x, y, r, r, 0, '#d9e64a', Math.max(2.4, r*.26));
+  ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(1.7, r*.2); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(x-r*1.12, y-r*.05, r*1.12, -.82, .72); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x+r*1.12, y+r*.05, r*1.12, Math.PI-.72, Math.PI+.82); ctx.stroke();
+  ell(ctx, x-r*.32, y-r*.38, r*.24, r*.14, -.5, 'rgba(255,255,255,.55)', 0);
+  ctx.restore();
+}
+function drawFrisbee(ctx,x,y,r,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
+  ell(ctx, 0, 0, r, r*.42, 0, '#f4844a', Math.max(2.4, r*.15));
+  pEll(ctx, 0, -r*.05, r*.62, r*.21); ctx.fillStyle = '#ffe3c2'; ctx.fill();
+  pEll(ctx, 0, -r*.05, r*.3, r*.09); ctx.fillStyle = '#f4844a'; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.8, r*.07); ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(0, -r*.08, r*.8, Math.PI*1.12, Math.PI*1.4); ctx.stroke();
+  ctx.restore();
+}
+function drawBoneShape(ctx,x,y,s,rot,fill){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.scale(s,s);
+  const col = fill || CREAM;
+  const parts = [{path:()=>pRR(ctx,-16,-5.5,32,11,5), fill:col}];
+  for(const [cx,cy] of [[-17,-6.5],[-17,6.5],[17,-6.5],[17,6.5]]) parts.push({path:()=>pEll(ctx,cx,cy,7.2,7.2), fill:col});
+  union(ctx, parts, 2.7);
+  ctx.strokeStyle = 'rgba(74,50,38,.35)'; ctx.lineWidth = 1.8; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-10,-2.5); ctx.lineTo(10,-2.5); ctx.stroke();
+  ctx.restore();
+}
+function drawKongShape(ctx,x,y,s,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.scale(s,s);
+  union(ctx, [
+    {path:()=>pEll(ctx,0,-9,10.5,7.5), fill:'#e8553f'},
+    {path:()=>{ ctx.beginPath(); ctx.moveTo(-9,-7); ctx.lineTo(9,-7); ctx.lineTo(12,10); ctx.quadraticCurveTo(12,14.5,8,14.5); ctx.lineTo(-8,14.5); ctx.quadraticCurveTo(-12,14.5,-12,10); ctx.closePath(); }, fill:'#e8553f'},
+    {path:()=>pEll(ctx,0,-11,4.6,2.8), fill:'#9a6234'},
+    {path:()=>pEll(ctx,0,5,4.4,5.4), fill:'#f2806a'}
+  ], 2.6);
+  ell(ctx,-4.5,1,2.2,3.6,.1,'rgba(255,255,255,.28)',0);
+  ctx.restore();
+}
+function drawDuckProp(ctx,x,y,s,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.scale(s,s);
+  union(ctx, [
+    {path:()=>pEll(ctx,-2,5,14,10.5,.05), fill:'#ffd44d'},
+    {path:()=>pEll(ctx,9,-7,8.5,8.5), fill:'#ffd44d'},
+    {path:()=>{ ctx.beginPath(); ctx.moveTo(15,-10); ctx.lineTo(25,-6.5); ctx.lineTo(15,-2.5); ctx.closePath(); }, fill:'#f59a2c'},
+    {path:()=>pEll(ctx,-9,3,6.5,4.5,-.4), fill:'#f2b63c'}
+  ], 2.6);
+  ell(ctx, 11, -9, 2, 2.2, 0, INK, 0);
+  ell(ctx, 10.3, -9.7, .8, .8, 0, '#fff', 0);
+  ctx.restore();
+}
+
+/* ==================== 腿 / 尾巴 / 躯干 ==================== */
+/* 腿：一根圆角胶囊 + 脚掌椭圆 + 可选大臀腿（臀部椭圆）；全部并成一个剪影 */
+function drawLeg(ctx, o){
+  const w = o.w, len = Math.max(o.len, w*.62), ow = o.ow || OW;
+  ctx.save(); ctx.translate(o.x, o.yTop); ctx.rotate(o.rot||0);
+  const parts = [];
+  if(o.haunch) parts.push({path:()=>pEll(ctx, o.haunchDx||0, 0, w*1.08, w*1.52, -.04), fill:o.fill});
+  parts.push({path:()=>pRR(ctx, -w*.5, -w*.55, w, len+w*.55, w*.5), fill:o.fill});
+  parts.push({path:()=>pEll(ctx, w*.16, len+w*.02, w*.74, w*.46, 0), fill:o.pawFill||o.fill});
+  union(ctx, parts, ow);
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.9, w*.105); ctx.lineCap = 'round';
+  const py = len + w*.04;
+  for(const dx of [0, w*.28]){
+    ctx.beginPath(); ctx.moveTo(dx+w*.08, py-w*.14); ctx.lineTo(dx+w*.13, py+w*.2); ctx.stroke();
+  }
+  ctx.restore();
+}
+function L2G(yT, w, g){ return Math.max(w*.62, (g==null?2:g) - yT - w*.48); }
+function toes(ctx, x, y, r, n){
+  ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.8, r*.16); ctx.lineCap = 'round';
+  const cnt = n || 2;
+  for(let i=0;i<cnt;i++){
+    const tx = x - r*.36 + i*(r*.72/Math.max(1,cnt-1));
+    ctx.beginPath(); ctx.moveTo(tx, y-r*.18); ctx.lineTo(tx+1.2, y+r*.24); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTail(ctx,d,pal,P,base,o){
+  const type = P.b.tail || 'sabre';
+  const sc = (base.scale||1) * (P.L/64) * (o.baby?.88:1);
+  ctx.save(); ctx.translate(base.x, base.y); ctx.rotate((base.rot||0)+(base.wag||0)); ctx.scale(sc,sc);
+  const fill = pal.base, ow = OW;
+  if(type==='stub'){
+    union(ctx, [{path:()=>pEll(ctx, -7, -4, 15, 13, -.25), fill}], ow);
+    ell(ctx, -11, -7, 5, 3.4, -.3, 'rgba(255,255,255,.24)', 0);
+  } else if(type==='pom'){
+    tube(ctx, ()=>{ ctx.beginPath(); ctx.moveTo(4,2); ctx.quadraticCurveTo(-16,2,-28,-18); }, 13, fill, ow);
+    const parts = [{path:()=>pEll(ctx, -36, -34, 19, 18), fill}];
+    for(const [ang,rr] of [[-1.1,10],[-.2,10],[.9,9],[2.1,9],[-2.2,8]]) parts.push({path:()=>pEll(ctx, -36+Math.cos(ang)*16, -34+Math.sin(ang)*16, rr, rr), fill});
+    union(ctx, parts, ow*.95);
+    ctx.strokeStyle = rgba(INK,.42); ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-36, -34, 8, -.6, 1.8); ctx.stroke();
+  } else if(type==='curl'){
+    tube(ctx, ()=>{ ctx.beginPath(); ctx.moveTo(4,4); ctx.bezierCurveTo(-18,6,-36,-2,-38,-22); ctx.bezierCurveTo(-40,-42,-18,-50,-6,-38); ctx.bezierCurveTo(3,-30,0,-18,-10,-19); }, 21, fill, ow);
+  } else if(type==='plume'){
+    union(ctx, [
+      {path:()=>{ ctx.beginPath(); ctx.moveTo(6,4); ctx.bezierCurveTo(-6,-14,-22,-42,-46,-64); ctx.bezierCurveTo(-56,-74,-70,-66,-64,-52); ctx.bezierCurveTo(-54,-32,-36,-6,-6,10); ctx.closePath(); }, fill},
+      {path:()=>pEll(ctx, -56, -60, 10, 9), fill},
+      {path:()=>pEll(ctx, -63, -50, 9, 8), fill},
+      {path:()=>pEll(ctx, -50, -40, 9, 8), fill}
+    ], ow);
+    ell(ctx, -54, -58, 9, 3.6, -.55, 'rgba(255,255,255,.24)', 0);
+  } else {
+    union(ctx, [{path:()=>{ ctx.beginPath(); ctx.moveTo(6,-2); ctx.quadraticCurveTo(-26,-8,-58,-32); ctx.quadraticCurveTo(-67,-38,-61,-28); ctx.quadraticCurveTo(-34,2,-4,10); ctx.closePath(); }, fill}], ow);
+  }
+  ctx.restore();
+}
+
+/* 身体花纹：在「身体中心」坐标系里，范围 x∈[-L,L], y∈[-bh/2,bh/2] */
+function drawBodyMarks(ctx,d,pal,P,T){
+  const L = P.L, bh = P.bh, pat = pal.pattern, cream = T.cream, dark = pal.dark, base = pal.base;
+  const C = (x,y,rx,ry,rot)=>{ pEll(ctx, x, y, rx, ry, rot||0); ctx.fillStyle = cream; ctx.fill(); };
+  switch(pat){
+    case 'golden': C(L*.52,bh*.14,L*.4,bh*.36); C(L*.1,bh*.44,L*.62,bh*.13); break;
+    case 'solid': C(L*.52,bh*.1,L*.36,bh*.32); C(L*.05,bh*.43,L*.58,bh*.12); break;
+    case 'corgi': case 'frenchie': C(L*.5,bh*.1,L*.42,bh*.42); C(L*.02,bh*.42,L*.8,bh*.2); break;
+    case 'shiba': C(L*.52,bh*.12,L*.38,bh*.4); C(L*.02,bh*.42,L*.74,bh*.19); break;
+    case 'dachshund': C(L*.56,bh*.12,L*.32,bh*.32,.06); C(L*.02,bh*.42,L*.86,bh*.2); break;
+    case 'mask': C(L*.5,bh*.1,L*.42,bh*.42); C(L*.02,bh*.42,L*.8,bh*.2); break;
+    case 'bicolor': C(L*.5,bh*.08,L*.44,bh*.44); C(L*.02,bh*.42,L*.8,bh*.2); break;
+    case 'shepherd': ell(ctx, -L*.12, -bh*.32, L*.84, bh*.36, 0, dark, 0); C(L*.56,bh*.14,L*.32,bh*.3); C(L*.15,bh*.45,L*.5,bh*.1); break;
+    case 'samoyed': ell(ctx, 0, bh*.42, L*.68, bh*.14, 0, shade(base,-.08), 0); break;
+    case 'poodle': C(L*.5,bh*.14,L*.36,bh*.34); break;
+    case 'spots': {
+      C(L*.5,bh*.12,L*.4,bh*.38);
+      const R = dogRng(dogSeed(d)+71);
+      for(let i=0;i<11;i++){
+        const sx = lerpN(-L*.88, L*.88, R()), sy = lerpN(-bh*.38, bh*.4, R()), rr2 = 5+R()*5.5;
+        ell(ctx, sx, sy, rr2, rr2*.92, R()*3, dark, 0);
+      }
+      break;
+    }
+  }
+  // 肚皮一抹浅色
+  pEll(ctx, 0, bh*.46, L*.86, bh*.13); ctx.fillStyle = rgba(cream,.4); ctx.fill();
+}
+
+/* 站姿躯干：圆角胶囊 */
+function drawTorsoPill(ctx,d,pal,P,o,T){
+  const L = P.L, bh = P.bh;
+  const bodyPath = ()=>pRR(ctx, -L, -bh*.5, L*2, bh, bh*.5);
+  const parts = [{path:bodyPath, fill:pal.base}];
+  if(P.fluff>1.02){
+    parts.push({path:()=>pEll(ctx, L*.5, bh*.36, 18, 15), fill:pal.base});
+    parts.push({path:()=>pEll(ctx, L*.08, bh*.42, 19, 14), fill:pal.base});
+    parts.push({path:()=>pEll(ctx, -L*.36, bh*.4, 17, 14), fill:pal.base});
+  }
+  union(ctx, parts, OW);
+  ctx.save(); bodyPath(); ctx.clip();
+  drawBodyMarks(ctx,d,pal,P,T);
+  ctx.restore();
+}
+
+/* ==================== 项圈 ==================== */
+function drawCollarAt(ctx, pal){
+  union(ctx, [{path:()=>pRR(ctx, -26, -7.5, 52, 15, 7.5), fill:'#e25843'}], 3.4);
+  ctx.strokeStyle = 'rgba(255,255,255,.32)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-17,-2.5); ctx.quadraticCurveTo(0,1.4,17,-2.5); ctx.stroke();
+  // 小骨头吊牌
+  ell(ctx, 0, 12, 8.5, 8.5, 0, '#ffd15c', 3.2);
+  ell(ctx, -2.4, 9.6, 2.2, 1.5, -.4, 'rgba(255,255,255,.75)', 0);
+  ctx.strokeStyle = 'rgba(74,50,38,.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-2.6,12); ctx.lineTo(2.6,12); ctx.stroke();
+}
+
+/* ==================== 耳朵 ==================== */
+function earSpec(style, which, flap){
+  const near = which==='near', f = flap||0;
+  if(style==='pointed') return near ? {x:13,y:-34,rot:.20+f*.50,scale:1.0} : {x:-23,y:-30,rot:-.34+f*.36,scale:.86};
+  if(style==='bat') return near ? {x:9,y:-29,rot:.30+f*.40,scale:.96} : {x:-26,y:-24,rot:-.42+f*.32,scale:.82};
+  if(style==='half') return near ? {x:13,y:-34,rot:.16+f*.45,scale:1.0} : {x:-24,y:-29,rot:-.30+f*.34,scale:.86};
+  if(style==='floppy') return near ? {x:-31,y:-27,rot:-.10+f*.62,scale:1.0} : {x:-39,y:-25,rot:-.22+f*.52,scale:.84};
+  if(style==='long') return near ? {x:-31,y:-26,rot:-.08+f*.62,scale:1.0} : {x:-39,y:-24,rot:-.2+f*.52,scale:.84};
+  return near ? {x:-32,y:-25,rot:-.08+f*.6,scale:1.0} : {x:-39,y:-23,rot:-.2+f*.5,scale:.82};
+}
+function drawEar(ctx, style, pal, spec){
+  const far = !!spec.far, base = pal.base;
+  const fill = far ? shade(base,-.13) : base;
+  const inner = far ? '#ee9f8e' : '#ffb5a2';
+  const ow = OW * (far ? .92 : 1);
+  ctx.save(); ctx.translate(spec.x, spec.y); ctx.rotate(spec.rot||0);
+  const sc = spec.scale || 1; ctx.scale(sc,sc);
+  if(style==='pointed'){
+    union(ctx, [{path:()=>{ ctx.beginPath(); ctx.moveTo(-17,8); ctx.quadraticCurveTo(-19,-12,-12,-38); ctx.quadraticCurveTo(-8,-50,0,-48); ctx.quadraticCurveTo(8,-46,10,-36); ctx.quadraticCurveTo(15,-16,17,8); ctx.closePath(); }, fill}], ow);
+    pEll(ctx, -1, -15, 7.5, 16, .04); ctx.fillStyle = inner; ctx.fill();
+  } else if(style==='bat'){
+    union(ctx, [{path:()=>pEll(ctx, 0, -25, 19, 26, .04), fill}], ow);
+    pEll(ctx, -1, -22, 9.5, 15, .04); ctx.fillStyle = inner; ctx.fill();
+  } else if(style==='half'){
+    union(ctx, [{path:()=>{ ctx.beginPath(); ctx.moveTo(-16,8); ctx.quadraticCurveTo(-17,-10,-11,-32); ctx.quadraticCurveTo(-6,-40,1,-38); ctx.quadraticCurveTo(8,-36,10,-24); ctx.quadraticCurveTo(13,-8,15,8); ctx.closePath(); }, fill}], ow);
+    pEll(ctx, -2, -7, 4.4, 7.5, .04); ctx.fillStyle = inner; ctx.fill();
+    // 折下来的耳尖
+    ctx.beginPath(); ctx.moveTo(-10,-36); ctx.quadraticCurveTo(4,-47,17,-32); ctx.quadraticCurveTo(21,-22,12,-16); ctx.quadraticCurveTo(2,-18,-4,-24); ctx.quadraticCurveTo(-9,-29,-10,-36); ctx.closePath();
+    ctx.fillStyle = shade(base,-.06); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = ow; ctx.lineJoin='round'; ctx.stroke();
+  } else if(style==='curly'){
+    const parts = [{path:()=>pEll(ctx, -11, 14, 15, 21, .08), fill}];
+    for(const [cx,cy,rr] of [[-21,5,10],[0,2,10],[-22,25,9],[2,27,9],[-11,36,9]]) parts.push({path:()=>pEll(ctx, cx, cy, rr, rr), fill});
+    union(ctx, parts, ow);
+    ctx.strokeStyle = rgba(INK,.42); ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-11, 12, 6, .4, 3.6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-11, 27, 5.4, .5, 3.2); ctx.stroke();
+  } else {
+    // 垂耳 / 长垂耳
+    const k = style==='long' ? 1.24 : 1;
+    ctx.scale(1, k);
+    union(ctx, [{path:()=>{ ctx.beginPath(); ctx.moveTo(-1,-2); ctx.bezierCurveTo(-16,0,-23,16,-23,32); ctx.bezierCurveTo(-22,45,-11,52,-2,50); ctx.bezierCurveTo(7,48,11,39,9,27); ctx.bezierCurveTo(8,14,5,4,2,-2); ctx.closePath(); }, fill}], ow);
+    pEll(ctx, -12, 14, 5.5, 14, -.16); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ==================== 眼睛 / 嘴 / 五官 ==================== */
+function eyeOne(ctx,x,y,r,style,colId,pal,o,which,happyShut){
+  const colDef = EYE_COLOR_BY_ID[colId] || EYE_COLORS[0];
+  let c1, c2;
+  if(colDef.odd){ c1 = which==='near' ? colDef.odd[1] : colDef.odd[0]; c2 = shade(c1,-.3); }
+  else { c1 = colDef.c1; c2 = colDef.c2; }
+  const mood = o.mood || '';
+  const wantHappy = happyShut || style==='happy' || (style==='wink' && which==='far') || mood==='happy' || mood==='sleep';
+  const blink = !!(o.eyeClosed || o.eyesShut);
+  if(style==='heart' && !wantHappy && !blink){
+    pHeart(ctx, x, y+.6, r*1.05); ctx.fillStyle = INK; ctx.fill();
+    pHeart(ctx, x, y+.6, r*.92); ctx.fillStyle = '#ff5f7e'; ctx.fill();
+    ell(ctx, x-r*.34, y-r*.18, r*.2, r*.14, -.5, 'rgba(255,255,255,.8)', 0);
+    return;
+  }
+  if(wantHappy || blink){
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(3.2, r*.42); ctx.lineCap = 'round';
+    ctx.beginPath();
+    if(mood==='sleep' || (blink && !wantHappy)){
+      ctx.moveTo(x-r*.95, y-r*.05); ctx.quadraticCurveTo(x, y+r*.62, x+r*.95, y-r*.05);
+    } else {
+      ctx.moveTo(x-r*.95, y+r*.24); ctx.quadraticCurveTo(x, y-r*.8, x+r*.95, y+r*.24);
+    }
+    ctx.stroke(); ctx.restore(); return;
+  }
+  // 睁眼
+  let rx = r, ry = r, rot = 0;
+  if(style==='almond' || style==='bright'){ rx = r*1.08; ry = r*.86; rot = -.12; }
+  else if(style==='puppy'){ rx = r*1.08; ry = r*1.14; }
+  else if(style==='sleepy'){ rx = r*1.04; ry = r*.95; }
+  else if(style==='soft'){ rx = r*1.02; ry = r*1.0; }
+  const lx = (o.lookX||0)*r*.3, ly = (o.lookY||0)*r*.34;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  pEll(ctx, 0, 0, rx, ry); ctx.fillStyle = '#fffdf6'; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.6, r*.3); ctx.lineJoin = 'round'; ctx.stroke();
+  // 虹膜
+  ctx.save(); pEll(ctx, lx, ly, r*.66, r*.7); ctx.clip();
+  ctx.fillStyle = c1; ctx.fillRect(-rx*1.2, -ry*1.3, rx*2.4, ry*2.6);
+  pEll(ctx, lx, ly+r*.56, r*.78, r*.44); ctx.fillStyle = c2; ctx.fill();
+  pEll(ctx, lx, ly-r*.02, r*.36, r*.42); ctx.fillStyle = '#241915'; ctx.fill();
+  ctx.restore();
+  // 高光
+  ell(ctx, lx - rx*.32, ly - ry*.36, r*.27, r*.24, -.4, 'rgba(255,255,255,.96)', 0);
+  ell(ctx, lx + rx*.28, ly + ry*.3, r*.11, r*.11, 0, 'rgba(255,255,255,.82)', 0);
+  if(style==='sparkle') ell(ctx, lx + rx*.3, ly - ry*.32, r*.15, r*.15, 0, 'rgba(255,255,255,.95)', 0);
+  if(style==='sleepy'){
+    ctx.save(); pEll(ctx, 0, 0, rx, ry); ctx.clip();
+    ctx.fillStyle = pal.base; ctx.fillRect(-rx*1.2, -ry*1.3, rx*2.4, ry*1.16);
+    ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.6, r*.28); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-rx*.98, -ry*.12); ctx.lineTo(rx*.98, -ry*.12); ctx.stroke();
+  } else if(style==='bright'){
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.8, r*.28); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-rx*.95, -ry*.52); ctx.lineTo(-rx*.5, -ry*1.08); ctx.stroke();
+  } else if(style==='soft'){
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.4, r*.22); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(rx*.82, ry*.34); ctx.quadraticCurveTo(rx*1.26, ry*.5, rx*1.3, ry*.9); ctx.stroke();
+  }
+  ctx.restore();
+  if(style==='sparkle'){
+    starPath(ctx, x - rx*.42, y - ry*.44, r*.95, .4, 4); ctx.fillStyle = '#fff6c8'; ctx.fill();
+    ctx.strokeStyle = rgba(INK,.7); ctx.lineWidth = 1.4; ctx.stroke();
+  }
+}
+
+function drawMouth(ctx, pal, o){
+  const mouth = o.mouth || 'closed';
+  if(mouth==='none' || mouth==='tug') return;
+  ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if(mouth==='howl'){
+    pEll(ctx, 38, 27, 14.5, 16.5, -.28); ctx.fillStyle = '#5d2b28'; ctx.fill(); ctx.stroke();
+    ell(ctx, 38.5, 34, 8, 8.5, -.1, '#f57f8e', 3);
+    ln(ctx, 38.5, 28, 38.5, 40, 2, 'rgba(74,50,38,.45)');
+  } else if(mouth==='pant' || mouth==='talk'){
+    const big = mouth==='pant';
+    if(big){
+      pEll(ctx, 42, 27, 11.5, 9.5, .06); ctx.fillStyle = '#5d2b28'; ctx.fill(); ctx.stroke();
+      ell(ctx, 41, 34, 6.6, 8.6, .08, '#f57f8e', 3);
+      ell(ctx, 38.8, 32, 1.8, 2.8, .2, 'rgba(255,255,255,.4)', 0);
+      ln(ctx, 41.4, 29, 41.6, 40, 1.9, '#d95d72');
+    } else {
+      pEll(ctx, 42.5, 26, 9, 7.5, .04); ctx.fillStyle = '#5d2b28'; ctx.fill(); ctx.stroke();
+      ell(ctx, 43, 29.5, 5, 5, 0, '#f57f8e', 2.6);
+    }
+    ctx.beginPath(); ctx.moveTo(45,12.6); ctx.lineTo(45,16.5); ctx.stroke();
+  } else if(mouth==='lick'){
+    tube(ctx, ()=>{ ctx.beginPath(); ctx.moveTo(44,22); ctx.quadraticCurveTo(56,22,58,10); }, 9, '#f57f8e', 2.8);
+    ln(ctx, 46.5, 20, 53, 17.5, 1.8, '#d95d72');
+    ctx.beginPath(); ctx.moveTo(45,12.6); ctx.lineTo(45,16.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45,16.5); ctx.quadraticCurveTo(38,23,30,18); ctx.stroke();
+  } else if(mouth==='frown'){
+    ctx.beginPath(); ctx.moveTo(45,12.6); ctx.lineTo(45,16.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45,18.8); ctx.quadraticCurveTo(38,13.6,30.5,18.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45,18.8); ctx.quadraticCurveTo(50,14.4,54.5,17.5); ctx.stroke();
+  } else if(mouth==='wavy'){
+    ctx.beginPath(); ctx.moveTo(45,12.6); ctx.lineTo(45,16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(30,20.5); ctx.quadraticCurveTo(35.5,17,40,20); ctx.quadraticCurveTo(45,23,50,20); ctx.quadraticCurveTo(53,18.2,55,19.2); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(45,12.6); ctx.lineTo(45,16.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45,16.5); ctx.quadraticCurveTo(39,23.5,30.5,18.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45,16.5); ctx.quadraticCurveTo(50,22.5,54.5,16.5); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFace(ctx,d,pal,P,o){
+  const pat = pal.pattern, cream = tonal(pal).cream;
+  const eye = o.eyeStyle || eyeOf(d), eyeCol = o.eyeColor || eyeColorOf(d);
+  const mood = o.mood || '';
+  // 腮红
+  const blushA = mood==='embarrassed' ? .55 : .36;
+  ell(ctx, 12, 20, 6.6, 4.1, -.1, `rgba(255,138,120,${blushA})`, 0);
+  ell(ctx, 43, 22.5, 5.2, 3.4, 0, `rgba(255,138,120,${blushA})`, 0);
+  // 浅色眉点
+  if(['corgi','shiba','dachshund','shepherd','samoyed','frenchie'].includes(pat)){
+    ell(ctx, 18, -34.5, 8, 4.2, -.12, cream, 0);
+    ell(ctx, -14, -33.5, 7, 3.8, .12, cream, 0);
+  }
+  // 难过 / 生病 / 尴尬的八字眉
+  if(mood==='sad' || mood==='sick' || mood==='embarrassed'){
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(9,-32); ctx.lineTo(23,-28); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-22,-27); ctx.lineTo(-9,-31); ctx.stroke();
+    ctx.restore();
+  }
+  const closedAll = !!(o.eyeClosed || o.eyesShut || o.happyEyes || mood==='sleep' || mood==='happy');
+  eyeOne(ctx, 18, -18, 10.6, eye, eyeCol, pal, o, 'near', closedAll);
+  eyeOne(ctx, -14, -17.5, 9.3, eye, eyeCol, pal, o, 'far', closedAll);
+  // 鼻子
+  ell(ctx, 45, 6, 9, 7, -.1, INK, 0);
+  ell(ctx, 41.6, 3.0, 3.2, 1.8, -.45, 'rgba(255,255,255,.82)', 0);
+  // 嘴
+  drawMouth(ctx, pal, o);
+}
+
+/* ==================== 头部（设计坐标：头中心 (0,0)，头椭圆 rx49 ry45） ==================== */
+function drawHead(ctx,d,pal,P,o){
+  const pat = pal.pattern, base = pal.base, light = pal.light, dark = pal.dark;
+  const cream = tonal(pal).cream;
+  const ear = o.earStyle || earOf(d), flap = o.earFlap || 0;
+  const upEars = ear==='pointed' || ear==='bat' || ear==='half';
+  // 远侧耳（立耳类的近侧耳也在头后面）
+  drawEar(ctx, ear, pal, Object.assign({far:true}, earSpec(ear,'far',flap)));
+  if(upEars) drawEar(ctx, ear, pal, Object.assign({far:false}, earSpec(ear,'near',flap)));
+  // 头 + 口鼻 + 脸颊蓬毛 / 贵宾顶髻
+  const parts = [{path:()=>pEll(ctx, 0, 0, 49, 45), fill:base}];
+  if(P.fluff>1.02) parts.push({path:()=>pEll(ctx, -36, 16, 15, 16), fill:base});
+  if(pat==='poodle') parts.push({path:()=>pEll(ctx, -3, -39, 17, 14), fill:base});
+  parts.push({path:()=>pEll(ctx, 25, 15, 29, 21), fill:cream});
+  union(ctx, parts, OW);
+  // 头部花纹（裁剪在头椭圆里）
+  ctx.save(); pEll(ctx, 0, 0, 49, 45); ctx.clip();
+  if(pat==='mask'){
+    pEll(ctx, 16, 6, 37, 45); ctx.fillStyle = cream; ctx.fill();
+  } else if(pat==='bicolor'){
+    pEll(ctx, 15, -26, 10, 30, .06); ctx.fillStyle = cream; ctx.fill();
+    pEll(ctx, 2, 13, 30, 23); ctx.fillStyle = cream; ctx.fill();
+    pEll(ctx, -31, 12, 19, 15, .12); ctx.fillStyle = cream; ctx.fill();
+  } else if(pat==='corgi' || pat==='shiba' || pat==='frenchie' || pat==='dachshund'){
+    pEll(ctx, 6, 24, 24, 13, -.08); ctx.fillStyle = cream; ctx.fill();
+    pEll(ctx, -29, 12, 20, 14, .12); ctx.fillStyle = cream; ctx.fill();
+  } else if(pat==='shepherd'){
+    pEll(ctx, -6, -37, 47, 22, -.04); ctx.fillStyle = dark; ctx.fill();
+    pEll(ctx, -30, 13, 18, 13, .1); ctx.fillStyle = cream; ctx.fill();
+    pEll(ctx, 4, 26, 22, 12, -.06); ctx.fillStyle = cream; ctx.fill();
+  } else if(pat==='spots'){
+    pEll(ctx, -28, -17, 24, 21, .1); ctx.fillStyle = dark; ctx.fill();
+    pEll(ctx, -45, 12, 13, 12, 0); ctx.fillStyle = dark; ctx.fill();
+  }
+  ctx.restore();
+  if(pat==='poodle'){
+    ctx.strokeStyle = rgba(INK,.4); ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-3, -40, 9, .5, 2.5); ctx.stroke();
+  }
+  // 垂耳类的近侧耳
+  if(!upEars) drawEar(ctx, ear, pal, Object.assign({far:false}, earSpec(ear,'near',flap)));
+  // 五官
+  drawFace(ctx,d,pal,P,o);
+}
+
+/* ==================== 尾巴摆动参数 ==================== */
+function tailWagAmp(d,o){
+  const p = d.personality || 'active';
+  const base = p==='shy' ? .16 : p==='guardian'||p==='smart' ? .2 : p==='foodie' ? .25 : p==='silly' ? .28 : .26;
+  return base * (o && o.happy ? 1.25 : 1) * ((o && o.wagBoost) || 1);
+}
+function tailSpeedOf(d){
+  const p = d.personality || 'active';
+  return p==='active' ? 4.2 : p==='velcro' ? 3.9 : p==='silly' ? 3.8 : p==='naughty' ? 3.7 : p==='foodie' ? 3.2 : p==='smart' ? 2.7 : p==='guardian' ? 2.3 : 2.1;
+}
+function posePoseOf(pose){
+  if(['run','walk','jump','eat','drink','sniff','tug'].includes(pose)) return 'stand';
+  if(['sit','beg','paw','howl','bark','potty','sad','train'].includes(pose)) return 'sit';
+  if(['sleep','lie'].includes(pose)) return 'lie';
+  return 'stand';
+}
+function normMood(o){
+  let mood = o.mood || '';
+  if(o.sick && !mood) mood = 'sick';
+  return mood;
+}
+
+/* ==================== 站姿家族：stand / run / walk / jump / eat / drink / sniff / tug ==================== */
+function drawStand(ctx,d,pal,P,o){
+  const t = o.t || 0, L = P.L, bh = P.bh, yb = P.yb, hr = P.hr;
+  const T = tonal(pal);
+  const pose = o.pose || 'stand';
+  const run = pose==='run', walk = pose==='walk', jump = pose==='jump';
+  const eat = pose==='eat', drink = pose==='drink', sniff = pose==='sniff', tug = pose==='tug';
+  const eatLike = eat || drink;
+  const wagAmp = tailWagAmp(d,o), wagSp = tailSpeedOf(d);
+
+  // 跳跃时间线：下蹲蓄力 → 腾空舒展 → 落地压扁
+  let jumpH = 0, sx = 1, sy = 1, ph = 0;
+  if(jump){
+    ph = (t*1.05) % 1;
+    if(ph < .14){ const e = Math.sin(ph/.14*Math.PI); sy = 1-.15*e; sx = 1+.13*e; }
+    else if(ph < .6){ const e = Math.sin((ph-.14)/.46*Math.PI); jumpH = e*78; sy = 1+.1*e; sx = 1-.07*e; }
+    else if(ph < .8){ const e = Math.sin((ph-.6)/.2*Math.PI); sy = 1-.14*e; sx = 1+.12*e; }
+  }
+  // 身体起伏与倾斜
+  const cycR = t*15, cycW = t*8.5;
+  let bob = 0, rot = 0;
+  if(run){ bob = -Math.abs(Math.sin(cycR))*5; rot = -.08 + .03*Math.sin(cycR*2); }
+  else if(walk){ bob = -Math.abs(Math.sin(cycW))*4.5; rot = .015*Math.sin(cycW*2); }
+  else if(eat){ bob = 1.4*Math.sin(t*7.5); rot = .12 + .025*Math.sin(t*7.5); }
+  else if(drink){ bob = 1.2*Math.sin(t*9); rot = .16; }
+  else if(sniff){ bob = Math.sin(t*3.2); rot = .08 + .02*Math.sin(t*6.4); }
+  else if(tug){ bob = Math.sin(t*17)*1.3; rot = -.17 + .03*Math.sin(t*17); }
+  else { bob = Math.sin(t*1.9)*1.4; rot = .012*Math.sin(t*1.9); }
+
+  // 地面阴影
+  ctx.save(); const shk = 1 - jumpH*.004;
+  ctx.fillStyle = `rgba(62,37,16,${clamp(.18 - jumpH*.0011, .06, .18)})`;
+  pEll(ctx, 0, 6, L*1.14*shk, 14*shk); ctx.fill(); ctx.restore();
+
+  ctx.save(); ctx.translate(0, -jumpH); ctx.scale(sx, sy);
+
+  // 四条腿的摆动角
+  let fN = 0, fF = 0, hN = 0, hF = 0;
+  if(run){ const a = .95; fN = Math.sin(cycR)*a; fF = -Math.sin(cycR)*a; hN = -Math.sin(cycR)*a*.95; hF = Math.sin(cycR)*a*.95; }
+  else if(walk){ const a = .52; fN = Math.sin(cycW)*a; fF = -Math.sin(cycW)*a; hN = -Math.sin(cycW)*a; hF = Math.sin(cycW)*a; }
+  else if(jump){
+    if(ph < .14){ fN = fF = -.12; hN = hF = .15; }
+    else if(ph < .6){ const tuck = Math.sin((ph-.14)/.46*Math.PI); fN = -.85*tuck; fF = -.55*tuck; hN = .9*tuck; hF = .55*tuck; }
+    else if(ph < .8){ fN = fF = .14; hN = hF = -.14; }
+  }
+  else if(eatLike){ fN = .12; fF = .08; hN = -.08; hF = -.05; }
+  else if(sniff){ fN = .14; fF = .1; hN = -.08; hF = -.05; }
+  else if(tug){ fN = -.5; fF = -.38; hN = .46; hF = .34; }
+
+  // 尾巴（画在身体后面）
+  ctx.save(); ctx.translate(0, yb + bob); ctx.rotate(rot);
+  let tRot = .12, tWag = Math.sin(t*wagSp*2.4)*wagAmp;
+  if(run){ tRot = -.35; tWag = Math.sin(cycR)*.22; }
+  else if(walk){ tRot = -.05; tWag = Math.sin(cycW)*.34; }
+  else if(jump){ tRot = .45; tWag = Math.sin(t*9)*.18; }
+  else if(eatLike){ tRot = .02; tWag = Math.sin(t*12)*.5; }
+  else if(sniff){ tRot = .08; tWag = Math.sin(t*13)*.4; }
+  else if(tug){ tRot = .14; tWag = Math.sin(t*17)*.2; }
+  drawTail(ctx,d,pal,P,{x:-L*.86, y:-bh*.22, rot:tRot, wag:tWag}, o);
+  ctx.restore();
+
+  // 腿的几何
+  const wF = 23 * (P.legsF>1.05 ? .94 : (P.legsF<.68 ? 1.04 : 1));
+  const wH = 25 * (P.legsF<.68 ? 1.06 : 1);
+  const yFarF = yb + bh*.16 + bob*.85 - 3, yFarH = yb + bh*.1 + bob*.85 - 3;
+  const yNearF = yb + bh*.24 + bob*.85, yNearH = yb + bh*.16 + bob*.85;
+  // 远侧两条腿
+  drawLeg(ctx,{x:L*.8, yTop:yFarF, len:L2G(yFarF, wF*.9), w:wF*.9, rot:fF, fill:T.far, pawFill:T.farCream, ow:OW*.9});
+  drawLeg(ctx,{x:-L*.66, yTop:yFarH, len:L2G(yFarH, wH*.96), w:wH*.96, rot:hF, fill:T.far, pawFill:T.farCream, ow:OW*.9, haunch:true, haunchDx:-wH*.14});
+  // 躯干
+  ctx.save(); ctx.translate(0, yb + bob); ctx.rotate(rot);
+  drawTorsoPill(ctx,d,pal,P,o,T);
+  ctx.restore();
+  // 近侧两条腿
+  drawLeg(ctx,{x:-L*.5, yTop:yNearH, len:L2G(yNearH, wH), w:wH, rot:hN, fill:pal.base, pawFill:T.cream, haunch:true, haunchDx:-wH*.16});
+  drawLeg(ctx,{x:L*.46, yTop:yNearF, len:L2G(yNearF, wF), w:wF, rot:fN, fill:pal.base, pawFill:T.cream});
+
+  // 头部位置 / 角度
+  let hx = L*.8 + hr*.34, hy = yb + bob - bh*.46 - hr*.58, tilt = .035*Math.sin(t*1.3) + (o.headTilt||0);
+  let hFlap = 0;
+  if(run){ hy += Math.abs(Math.sin(cycR))*2; tilt = -.1 + .04*Math.sin(cycR); hFlap = .72; }
+  else if(walk){ hy += Math.sin(cycW*2)*1.5; tilt = -.02 + .05*Math.sin(cycW); hFlap = .34 + .2*Math.sin(cycW); }
+  else if(jump){ hy -= 2; tilt = -.14; hFlap = ph<.14 ? -.2 : .55; }
+  else if(eat){ hx = L*.7 + hr*.46; hy = yb + bh*.56 - hr*.16 + 4*Math.sin(t*7.5); tilt = .66 + .05*Math.sin(t*7.5); hFlap = -.1; }
+  else if(drink){ hx = L*.68 + hr*.42; hy = yb + bh*.64 - hr*.06 + 3*Math.sin(t*9); tilt = .82 + .04*Math.sin(t*9); hFlap = -.08; }
+  else if(sniff){ hx = L*.72 + hr*.44; hy = yb + bh*.46 - hr*.18 + Math.sin(t*6.4)*3; tilt = .52 + .04*Math.sin(t*6.4); hFlap = -.12; }
+  else if(tug){ hx -= 12; hy -= 4; tilt = -.04 + .03*Math.sin(t*17); hFlap = -.3; }
+
+  // 嘴型 / 心情
+  let mouth = o.mouth || 'closed';
+  if(run || walk || jump) mouth = 'pant';
+  else if(drink) mouth = (Math.sin(t*10) > .1) ? 'talk' : 'closed';
+  else if(eat) mouth = 'closed';
+  else if(tug) mouth = 'tug';
+  if(o.sick) mouth = 'wavy';
+  const mood = normMood(o);
+
+  // 项圈 + 头
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt);
+  const hs = hr/46;
+  ctx.save(); ctx.scale(hs,hs); ctx.translate(-11, 41); ctx.rotate(.12); drawCollarAt(ctx, pal); ctx.restore();
+  ctx.scale(hs,hs);
+  drawHead(ctx,d,pal,P,Object.assign({},o,{mouth, mood, earFlap:hFlap, eyeClosed:!!(o.eyeClosed||o.blink)}));
+  if(o.prop==='ball' || o.prop==='tennis') drawTennisBall(ctx, 47, 31, 13.5);
+  ctx.restore();
+
+  // ---- 卡通小效果 ----
+  if(run){
+    // 速度线
+    ctx.save(); ctx.strokeStyle = 'rgba(74,50,38,.55)'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+    for(let i=0;i<3;i++){
+      const yy = -bh*.8 + i*bh*.52 + yb - bob*.5;
+      const len = 34 + 12*Math.sin(t*11 + i*1.7);
+      const xx = -L - 26 - (i%2)*14 - 6*Math.sin(t*9+i);
+      ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx-len, yy); ctx.stroke();
+    }
+    ctx.restore();
+    // 脚下烟尘
+    for(let i=0;i<2;i++){
+      const p = (t*2.6 + i*.5) % 1;
+      puff(ctx, -L*.7 - p*40 - i*10, -9 - p*11, 8*(1-p*.45)+4, (1-p)*.9);
+    }
+  }
+  if(jump){
+    // 起跳 / 落地烟尘
+    for(let i=0;i<2;i++){
+      let p = -1;
+      if(ph < .2) p = ph/.2; else if(ph > .62 && ph < .96) p = (ph-.62)/.34;
+      if(p >= 0){ const side = i ? 1 : -1; puff(ctx, side*(L*.42 + p*16), -5 - p*7, 6 + p*9, (1-p)*.9); }
+    }
+    // 落地冲击短线
+    if(ph > .62 && ph < .86){
+      const u = (ph-.62)/.24, kk = 1-u;
+      ctx.save(); ctx.strokeStyle = `rgba(74,50,38,${(.6*kk).toFixed(3)})`; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+      for(const side of [-1,1]) for(let i=0;i<2;i++){
+        const y0 = -4 - i*9, x0 = side*(L*(i?0.86:0.62) + 10 + u*12);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + side*(9+7*kk), y0); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 空中星星
+    if(jumpH > 18){
+      const tw = .75 + .25*Math.sin(t*18);
+      starPath(ctx, hx + hr*.9, hy - hr*1.05, 10*tw, .42, 4); ctx.fillStyle = '#ffd95e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.lineJoin='round'; ctx.stroke();
+      starPath(ctx, -L*.62, -bh*.45, 7*tw, .42, 4); ctx.fillStyle = '#ffe9a0'; ctx.fill(); ctx.stroke();
+    }
+  }
+  if(sniff){
+    // 嗅探小弧线
+    ctx.save(); ctx.strokeStyle = 'rgba(74,50,38,.55)'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    for(let i=0;i<2;i++){
+      const p = (t*2.2 + i*.5) % 1; ctx.globalAlpha = (1-p)*.8;
+      const r0 = 10 + p*16;
+      ctx.beginPath(); ctx.arc(hx + hr*1.02, hy + hr*.42, r0, -.55, .35); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(eat){
+    // 飞溅的小碎屑
+    for(let i=0;i<2;i++){
+      const p = (t*1.8 + i*.45) % 1;
+      const cx = hx + hr*.92 + p*24, cy = hy + hr*.78 - Math.sin(p*Math.PI)*30 + p*12;
+      ell(ctx, cx, cy, 4.5- p*1.2, 3.8 - p*1, p*3, i ? '#d8a25a' : '#c58a45', 2.2);
+    }
+  }
+  if(drink){
+    // 水珠
+    for(let i=0;i<2;i++){
+      const p = (t*2.1 + i*.5) % 1;
+      drop(ctx, hx + hr*.86 + p*22, hy + hr*.9 - Math.sin(p*Math.PI)*26, 4.6, 1-p*.7, '#a9dcf7');
+    }
+  }
+  if(tug){
+    const mx = hx + Math.cos(tilt)*hr*.92, my = hy + Math.sin(tilt)*hr*.92 + 14;
+    const jig = Math.sin(t*17)*4;
+    tube(ctx, ()=>{ ctx.beginPath(); ctx.moveTo(mx-8, my); ctx.quadraticCurveTo(mx+42, my+9+jig, mx+118, my-2+jig); }, 11, '#e8694f', 3.8);
+    ctx.strokeStyle = 'rgba(255,236,214,.72)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    for(let i=0;i<6;i++){ const xx = mx+12+i*18; ctx.beginPath(); ctx.moveTo(xx, my-1+jig*.4); ctx.lineTo(xx+6, my+6+jig*.4); ctx.stroke(); }
+  }
+  if(o.prop==='frisbee'){
+    const fx = hx + 54, fy = hy - hr*1.55 + Math.sin(t*6)*8;
+    drawFrisbee(ctx, fx, fy, 34, .12 + Math.sin(t*6)*.16);
+  }
+  if(o.sick){
+    const dp = (t*1.1)%1;
+    drop(ctx, hx - hr*.62, hy - hr*.6 - dp*8, 5.4, .85*(1-dp*.5));
+  }
+  ctx.restore();
+}
+
+/* ==================== 坐姿家族：sit / beg / paw / howl / bark / sad / train / potty ==================== */
+function drawPotty(ctx,d,pal,P,o){
+  const t = o.t || 0, L = P.L, bh = P.bh, hr = P.hr, R = bh*.5;
+  const T = tonal(pal);
+  const jit = Math.sin(t*42)*.7;
+  ctx.save(); ctx.translate(jit, 0);
+  ctx.fillStyle = 'rgba(62,37,16,.18)'; pEll(ctx, 0, 6, L*1.22, 14); ctx.fill();
+  // 尾巴翘起来
+  drawTail(ctx,d,pal,P,{x:-L*.84, y:-R*1.5, rot:.6, wag:Math.sin(t*16)*.2}, o);
+  const cy = -R*1.02, rot = .26, legW = 24;
+  // 远侧前腿
+  drawLeg(ctx,{x:L*.44, yTop:cy+R*.34, len:L2G(cy+R*.34, legW*.92), w:legW*.92, rot:.05, fill:T.far, pawFill:T.farCream, ow:OW*.92});
+  // 臀部 + 躯干
+  union(ctx, [
+    {path:()=>pEll(ctx, -L*.52, cy+R*.18, R*1.0, R*.9, -.1), fill:pal.base},
+    {path:()=>pEll(ctx, 0, cy, L*1.02, R*.84, rot), fill:pal.base}
+  ], OW);
+  ctx.save(); pEll(ctx, 0, cy, L*1.02, R*.84, rot); ctx.clip();
+  ctx.translate(0, cy); ctx.rotate(rot); ctx.scale(1, (R*.84)/(bh/2));
+  drawBodyMarks(ctx,d,pal,P,T);
+  ctx.restore();
+  // 折起来的后脚掌
+  ell(ctx, -L*.34, -R*.12+1, R*.5, R*.29, .1, T.cream, OW);
+  toes(ctx, -L*.34, -R*.12+1, R*.42, 2);
+  // 近侧前腿
+  drawLeg(ctx,{x:L*.68, yTop:cy+R*.4, len:L2G(cy+R*.4, legW), w:legW, rot:-.03, fill:pal.base, pawFill:T.cream});
+  // 头（有点尴尬）
+  const hx = L*.74 + hr*.3, hy = cy - R*.52 - hr*.06;
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(.06 + .02*Math.sin(t*2));
+  const hs = hr/46;
+  ctx.save(); ctx.scale(hs,hs); ctx.translate(-10, 40); ctx.rotate(.12); drawCollarAt(ctx, pal); ctx.restore();
+  ctx.scale(hs,hs);
+  drawHead(ctx,d,pal,P,Object.assign({},o,{mouth:'wavy', mood:'embarrassed', earFlap:-.15, lookX:-1, lookY:.15, eyeClosed:false, eyesShut:false, happyEyes:false, blink:false}));
+  ctx.restore();
+  // 汗滴
+  const dp = (t*1.1) % 1;
+  drop(ctx, hx - hr*.66, hy - hr*.58 - dp*10, 6.2, .9*(1-dp*.6));
+  ctx.restore();
+}
+
+function drawSit(ctx,d,pal,P,o){
+  const pose = o.pose || 'sit';
+  if(pose==='potty') return drawPotty(ctx,d,pal,P,o);
+  const t = o.t || 0, L = P.L, bh = P.bh, hr = P.hr, pat = pal.pattern;
+  const T = tonal(pal);
+  const wagAmp = tailWagAmp(d,o), wagSp = tailSpeedOf(d);
+  const beg0 = pose==='beg', pawWave = pose==='paw', howl = pose==='howl', bark = pose==='bark', sad = pose==='sad';
+  let subBeg = beg0, subPaw = pawWave, spark = false;
+  if(pose==='train'){ const ph = (t*1.25) % 1; subBeg = ph>=.34 && ph<.67; subPaw = ph>=.67; spark = true; }
+
+  // 几何
+  let lean = 0;
+  if(subBeg) lean = .13;
+  if(sad) lean = -.1;
+  if(howl) lean = -.07;
+  const wob = subBeg ? Math.sin(t*7)*.03 : (pose==='sit' ? .012*Math.sin(t*1.6) : 0);
+  const rot = -1.02 + lean + wob;
+  const R = bh*.5;
+  const hcx = -L*.14, hcy = -R*.86;
+  const tx = hcx + Math.cos(rot)*R*.85, ty = hcy + Math.sin(rot)*R*.85;
+  const trx = R*1.24, tryy = R*.9;
+  const chestX = tx + Math.cos(rot)*trx*.8, chestY = ty + Math.sin(rot)*trx*.8;
+  const legWf = 23 * (P.size>1.05 ? 1.03 : 1);
+
+  let hx = chestX + hr*.14, hy = chestY - hr*.5, tilt = .03*Math.sin(t*1.3) + (o.headTilt||0);
+  let hFlap = 0;
+  if(subBeg){ hy -= hr*.2; hx += hr*.06; tilt += -.05 + .03*Math.sin(t*7); }
+  if(sad){ hy += hr*.5; hx -= 2; tilt = .34 + .03*Math.sin(t*2); hFlap = .5; }
+  if(howl){ hy -= hr*.1; hx += 2; tilt = -1.0 + .05*Math.sin(t*3.2); hFlap = .22; }
+  if(bark){ const op = Math.max(0, Math.sin(t*15)); hx += 4*op; hy -= 3*op; tilt = .02 + .04*op; hFlap = .18; }
+  if(pawWave) tilt += -.04;
+  if(o.sick){ tilt = .18 + .03*Math.sin(t*2.2); hy += 3; hFlap = .52; }
+
+  // 阴影
+  ctx.save(); ctx.fillStyle = 'rgba(62,37,16,.18)'; pEll(ctx, 0, 6, L*1.22, 14); ctx.fill(); ctx.restore();
+
+  // 尾巴（贴地摆在身后）
+  let tgWag = Math.sin(t*wagSp*2.4)*wagAmp;
+  const tgRot = -.72;
+  if(sad) tgWag = Math.sin(t*2)*.04;
+  if(howl) tgWag = .03*Math.sin(t*2);
+  if(bark) tgWag = Math.sin(t*15)*.18;
+  if(subBeg) tgWag = Math.sin(t*9)*.3;
+  drawTail(ctx,d,pal,P,{x:hcx - R*.62, y:hcy + R*.66, rot:tgRot, wag:tgWag, scale:.95}, o);
+
+  // 作揖时两只前臂垂在胸前（先画，被躯干盖住肩部）
+  if(subBeg){
+    const wave = Math.sin(t*7)*.08;
+    drawLeg(ctx,{x:chestX - R*.1, yTop:chestY + R*.34, len:R*.56, w:legWf*.88, rot:-1.0 + wave, fill:T.far, pawFill:T.farCream, ow:OW*.9});
+    drawLeg(ctx,{x:chestX + R*.36, yTop:chestY + R*.42, len:R*.64, w:legWf*.94, rot:-.6 - wave, fill:pal.base, pawFill:T.cream});
+  }
+
+  // 远侧前腿（站立时）
+  if(!subBeg && !subPaw){
+    const farTop = chestY + R*.42;
+    drawLeg(ctx,{x:chestX - R*.24, yTop:farTop, len:L2G(farTop, legWf*.92), w:legWf*.92, rot:0, fill:T.far, pawFill:T.farCream, ow:OW*.9});
+  }
+
+  // 臀部 + 躯干（一体剪影）
+  const parts = [
+    {path:()=>pEll(ctx, hcx, hcy, R*1.0, R*.96, -.08), fill:pal.base},
+    {path:()=>pEll(ctx, tx, ty, trx, tryy, rot), fill:pal.base}
+  ];
+  if(P.fluff>1.02) parts.push({path:()=>pEll(ctx, chestX + 4, chestY + R*.18, R*.5, R*.44), fill:pal.base});
+  union(ctx, parts, OW);
+
+  // 臀部花纹
+  ctx.save(); pEll(ctx, hcx, hcy, R*1.0, R*.96, -.08); ctx.clip();
+  if(['corgi','shiba','mask','bicolor','frenchie','golden','solid','dachshund','poodle'].includes(pat)){
+    pEll(ctx, hcx + R*.26, hcy + R*.46, R*.84, R*.44, -.16); ctx.fillStyle = T.cream; ctx.fill();
+  }
+  if(pat==='shepherd'){ pEll(ctx, hcx - R*.1, hcy - R*.34, R*.98, R*.62, -.2); ctx.fillStyle = pal.dark; ctx.fill(); }
+  if(pat==='spots'){
+    const rg = dogRng(dogSeed(d)+44);
+    for(let i=0;i<6;i++) ell(ctx, hcx + lerpN(-R*.7,R*.7,rg()), hcy + lerpN(-R*.6,R*.45,rg()), 5+rg()*5, 5+rg()*4.5, rg()*3, pal.dark, 0);
+  }
+  ctx.restore();
+  // 躯干花纹
+  ctx.save(); pEll(ctx, tx, ty, trx, tryy, rot); ctx.clip();
+  ctx.translate(tx, ty); ctx.rotate(rot); ctx.scale(trx/L, tryy/(bh/2));
+  drawBodyMarks(ctx,d,pal,P,T);
+  ctx.restore();
+  // 后脚掌
+  ell(ctx, hcx + R*.54, hcy + R*.8, R*.34, R*.2, .06, T.cream, OW);
+  toes(ctx, hcx + R*.54, hcy + R*.8, R*.28, 2);
+
+  // 站立时的近侧前腿 / 挥爪臂
+  if(!subBeg && !subPaw){
+    const nearTop = chestY + R*.46;
+    drawLeg(ctx,{x:chestX + R*.14, yTop:nearTop, len:L2G(nearTop, legWf), w:legWf, rot:0, fill:pal.base, pawFill:T.cream});
+  }
+  if(subPaw){
+    const wv = Math.sin(t*10)*.24;
+    const ar = -1.38 + wv*1.1;
+    const ox = chestX + R*.5, oy = chestY + R*.98, alen = R*.8;
+    drawLeg(ctx,{x:ox, yTop:oy, len:alen, w:legWf*1.04, rot:ar, fill:pal.base, pawFill:T.cream});
+    // 挥爪动感小弧线
+    const px = ox - Math.sin(ar)*alen, py = oy + Math.cos(ar)*alen;
+    ctx.save(); ctx.strokeStyle = 'rgba(74,50,38,.6)'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    for(let i=0;i<2;i++){
+      const rr2 = 15 + i*9;
+      ctx.beginPath(); ctx.arc(px - 6, py - 4, rr2, -.95 + wv*.6, -.2 + wv*.6); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 项圈 + 头
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt);
+  const hs = hr/46;
+  ctx.save(); ctx.scale(hs,hs); ctx.translate(-10, 41); ctx.rotate(.1); drawCollarAt(ctx, pal); ctx.restore();
+  ctx.scale(hs,hs);
+  let mouth = o.mouth || 'closed';
+  if(howl) mouth = 'howl';
+  else if(sad) mouth = 'frown';
+  else if(o.sick) mouth = 'wavy';
+  else if(subBeg || pawWave) mouth = 'pant';
+  else if(bark) mouth = (Math.sin(t*15) > -.15) ? 'talk' : 'closed';
+  const mood = o.sick ? 'sick' : (sad ? 'sad' : (howl ? 'happy' : normMood(o)));
+  drawHead(ctx,d,pal,P,Object.assign({},o,{
+    mouth, mood, earFlap:hFlap,
+    happyEyes: howl ? true : (subBeg && o.happy ? true : o.happyEyes),
+    eyeClosed:!!(o.eyeClosed || o.blink),
+    lookY: sad ? .55 : o.lookY
+  }));
+  ctx.restore();
+
+  // ---- 卡通小效果 ----
+  if(howl){
+    const mx = hx + Math.cos(tilt)*hr*1.02 - Math.sin(tilt)*hr*.1;
+    const my = hy + Math.sin(tilt)*hr*1.02 + Math.cos(tilt)*hr*.1;
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#f2a43c';
+    for(let i=0;i<3;i++){
+      const p = (t*1.3 + i*.33) % 1;
+      ctx.globalAlpha = (1-p)*.9;
+      ctx.lineWidth = 4.8 - i*.7;
+      ctx.beginPath(); ctx.arc(mx, my, 15 + i*15 + p*12, -1.02, .34); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(bark && Math.sin(t*15) > -.15){
+    const bx = hx + hr*1.15, by = hy + 8;
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+    for(const ang of [-.5, -.05, .4]){
+      const l = 11 + 4*Math.sin(t*30 + ang*9);
+      ctx.beginPath(); ctx.moveTo(bx + Math.cos(ang)*8, by + Math.sin(ang)*8); ctx.lineTo(bx + Math.cos(ang)*(8+l), by + Math.sin(ang)*(8+l)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(sad){
+    const p = (t*.8) % 1;
+    puff(ctx, hx + hr*.72 + p*10, hy + hr*1.02 + p*6, 4.5 + p*7, (1-p)*.75);
+  }
+  if(spark && subPaw){
+    const tw = .75 + .25*Math.sin(t*16);
+    starPath(ctx, hx + hr*.92, hy - hr*.95, 9*tw, .42, 4); ctx.fillStyle = '#ffd95e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.lineJoin='round'; ctx.stroke();
+  }
+  if(o.sick){
+    const dp = (t*1.1) % 1;
+    drop(ctx, hx - hr*.62, hy - hr*.58 - dp*8, 5.4, .85*(1-dp*.5));
+  }
+}
+
+/* ==================== 趴卧家族：lie（趴着）/ sleep（团成球睡觉） ==================== */
+function drawLie(ctx,d,pal,P,o){
+  const pose = o.pose || 'lie';
+  if(pose==='sleep') return drawSleep(ctx,d,pal,P,o);
+  const t = o.t || 0, L = P.L, bh = P.bh, hr = P.hr;
+  const T = tonal(pal);
+  const wagSp = tailSpeedOf(d), wagAmp = tailWagAmp(d,o);
+  const wLeg = 24;
+  const yc = -bh*.36, bry = bh*.38;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(62,37,16,.18)'; pEll(ctx, 4, 6, L*1.28, 15); ctx.fill();
+  // 尾巴
+  const tw = Math.sin(t*wagSp*2.4)*wagAmp*.9;
+  drawTail(ctx,d,pal,P,{x:-L*.84, y:-bh*.3, rot:-.62, wag:tw, scale:.95}, o);
+  // 远侧前爪
+  drawLeg(ctx,{x:L*.34, yTop:-13, len:L*.56, w:wLeg*.9, rot:-1.5, fill:T.far, pawFill:T.farCream, ow:OW*.9});
+  // 身体（压扁的椭圆 + 后臀鼓包）
+  const parts = [
+    {path:()=>pEll(ctx, 0, yc, L*1.04, bry), fill:pal.base},
+    {path:()=>pEll(ctx, -L*.56, yc - bry*.26, L*.52, bry*.98), fill:pal.base}
+  ];
+  if(P.fluff>1.02){
+    parts.push({path:()=>pEll(ctx, -L*.2, yc + bry*.62, L*.3, bry*.42), fill:pal.base});
+    parts.push({path:()=>pEll(ctx, L*.3, yc + bry*.5, L*.24, bry*.36), fill:pal.base});
+  }
+  union(ctx, parts, OW);
+  ctx.save(); pEll(ctx, 0, yc, L*1.04, bry); ctx.clip();
+  ctx.translate(0, yc); ctx.scale(1, bry/(bh/2));
+  drawBodyMarks(ctx,d,pal,P,T);
+  ctx.restore();
+  // 后排脚掌
+  ell(ctx, -L*.92, yc + bry*.76, 15, 9, .25, T.cream, OW);
+  toes(ctx, -L*.92, yc + bry*.76, 9, 2);
+  // 近侧前腿
+  drawLeg(ctx,{x:L*.5, yTop:-10, len:L*.58, w:wLeg, rot:-1.54, fill:pal.base, pawFill:T.cream});
+  // 项圈 + 头
+  const hx = L*.82 + hr*.22, hy = yc - bry*.72 - hr*.4;
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(.04*Math.sin(t*1.7) + (o.headTilt||0));
+  const hs = hr/46;
+  ctx.save(); ctx.scale(hs,hs); ctx.translate(-12, 41); ctx.rotate(.1); drawCollarAt(ctx, pal); ctx.restore();
+  ctx.scale(hs,hs);
+  let mouth = o.mouth || 'pant';
+  if(o.sick) mouth = 'wavy';
+  drawHead(ctx,d,pal,P,Object.assign({},o,{mouth, mood:normMood(o), earFlap:(o.earFlap!=null ? o.earFlap : .05), eyeClosed:!!(o.eyeClosed||o.blink)}));
+  ctx.restore();
+  // 抱在爪边的道具
+  if(o.prop==='bone') drawBoneShape(ctx, L*1.22, -8, .95, -.12);
+  else if(o.prop==='kong') drawKongShape(ctx, L*1.18, -11, .95, .12);
+  else if(o.prop==='duck') drawDuckProp(ctx, L*1.16, -13, .95, -.1);
+  else if(o.prop==='ball' || o.prop==='tennis') drawTennisBall(ctx, L*1.22, -10, 13);
+  if(o.sick){
+    const dp = (t*1.1) % 1;
+    drop(ctx, hx - hr*.6, hy - hr*.6 - dp*8, 5.4, .85*(1-dp*.5));
+  }
+  ctx.restore();
+}
+
+function drawSleep(ctx,d,pal,P,o){
+  const t = o.t || 0, L = P.L, bh = P.bh, hr = P.hr, R = bh*.5;
+  const T = tonal(pal);
+  const br = Math.sin(t*1.5);
+  ctx.save();
+  // 阴影
+  ctx.fillStyle = 'rgba(62,37,16,.18)'; pEll(ctx, 2, 7, L*1.3, 15); ctx.fill();
+  // 尾巴
+  drawTail(ctx,d,pal,P,{x:-L*.72, y:-bh*.28, rot:-.78, wag:Math.sin(t*1.5)*.05, scale:.95}, o);
+  // 团成一团的身体（呼吸起伏）
+  const bcx = -L*.12, bcy = -R*.98;
+  ctx.save(); ctx.translate(bcx, (-R*1.0) + (1-(1+br*.025))*R*.9); ctx.scale(1 - br*.015, 1 + br*.025); ctx.translate(-bcx, R*1.0);
+  const parts = [{path:()=>pEll(ctx, bcx, bcy, L*.96, R*1.02), fill:pal.base}];
+  if(P.fluff>1.02){
+    parts.push({path:()=>pEll(ctx, bcx + L*.56, bcy + R*.5, R*.42, R*.38), fill:pal.base});
+    parts.push({path:()=>pEll(ctx, bcx - R*.2, bcy + R*.9, R*.5, R*.4), fill:pal.base});
+  }
+  union(ctx, parts, OW);
+  ctx.save(); pEll(ctx, bcx, bcy, L*.96, R*1.02); ctx.clip();
+  ctx.translate(bcx, bcy); ctx.scale(L*.96/L, R*1.02/(bh/2));
+  drawBodyMarks(ctx,d,pal,P,T);
+  ctx.restore();
+  ctx.restore();
+  // 头枕在前爪上
+  const hx = L*.6, hy = -hr*.88 + 2;
+  // 两只前爪
+  ell(ctx, hx + hr*.46, -7, 16, 9.5, .05, T.cream, OW);
+  toes(ctx, hx + hr*.46, -7, 11, 2);
+  ell(ctx, hx + hr*.18, -4.5, 15, 9, -.05, shade(T.cream,-.08), OW);
+  toes(ctx, hx + hr*.18, -4.5, 10, 2);
+  ctx.save(); ctx.translate(hx, hy + br*.9); ctx.rotate(.16 + .02*Math.sin(t*1.5));
+  const hs = hr/46;
+  ctx.scale(hs,hs);
+  drawHead(ctx,d,pal,P,Object.assign({},o,{mouth:'closed', mood:'sleep', eyesShut:true, eyeClosed:true, happyEyes:false, earFlap:.32}));
+  ctx.restore();
+  // 鼻涕泡（一呼一吸变大变小）
+  const tiltH = .16 + .02*Math.sin(t*1.5);
+  const nx = hx + (Math.cos(tiltH)*47 - Math.sin(tiltH)*7)*hs;
+  const ny = hy + br*.9 + (Math.sin(tiltH)*47 + Math.cos(tiltH)*7)*hs;
+  const br2 = 3.5 + (0.5 + 0.5*Math.sin(t*1.5))*8;
+  ctx.save();
+  pEll(ctx, nx + br2*.62, ny + br2*.42, br2, br2); ctx.fillStyle = 'rgba(176,220,248,.5)'; ctx.fill();
+  ctx.strokeStyle = '#7fb6d8'; ctx.lineWidth = 2.4; ctx.stroke();
+  ell(ctx, nx + br2*.62 - br2*.36, ny + br2*.42 - br2*.4, br2*.28, br2*.2, -.5, 'rgba(255,255,255,.85)', 0);
+  ctx.restore();
+  ctx.restore();
+}
+
+/* ==================== 统一入口 ==================== */
+function drawDog(ctx,d,opt){
+  opt = opt || {};
+  const o = Object.assign({t:0, s:1, x:0, y:0, pose:'stand', flip:false}, opt);
+  const pal = palOf(d), P = dogProps(d,o);
+  const k = o.s * (o.baby ? .68 : 1);
+  const pose = o.pose || 'stand';
+  ctx.save();
+  if(o.alpha!=null) ctx.globalAlpha = o.alpha;
+  // 选中光圈（贴在地面）
+  if(o.selected){
+    ctx.save(); ctx.translate(o.x, o.y + 4);
+    ctx.strokeStyle = 'rgba(255,196,72,.96)'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(255,166,30,.9)'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.ellipse(0, 0, P.L*k*1.55, 19*k, 0, 0, TAU); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,250,224,.9)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, P.L*k*1.5, 17.4*k, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.translate(o.x, o.y);
+  ctx.scale(o.flip ? -k : k, k);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const fam = posePoseOf(pose);
+  if(fam==='stand') drawStand(ctx,d,pal,P,o);
+  else if(fam==='sit') drawSit(ctx,d,pal,P,o);
+  else drawLie(ctx,d,pal,P,o);
+  ctx.restore();
+  // 睡觉的 Zzz（世界坐标）
+  if(pose==='sleep' && o.zzz!==false && o.alpha==null){
+    ctx.save();
+    const zt = (o.t||0)*1.15;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for(let i=0;i<3;i++){
+      const ph = (zt + i*.36) % 1.1, life = clamp(ph/1.05,0,1);
+      if(ph > 1.05) continue;
+      const zs = (19 + i*5.5 + life*10) * Math.max(.85, k);
+      ctx.globalAlpha = Math.sin(life*Math.PI)*.96;
+      ctx.font = `900 ${zs}px "Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",sans-serif`;
+      ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3.4, zs*.26); ctx.strokeStyle = INK; ctx.fillStyle = CREAM;
+      const zx = o.x + (o.flip ? -1 : 1)*(P.L*k*.72 + life*32*k) + Math.sin(life*9+i)*8*k;
+      const zy = o.y - (118 + i*17 + life*50)*k;
+      ctx.strokeText('Z', zx, zy); ctx.fillText('Z', zx, zy);
+    }
+    ctx.restore();
+  }
+}
+
+/* ==================== 头像（小卡片 / 步骤缩略图 / 品牌标志）：整颗卡通头 ==================== */
+function drawDogHeadIcon(ctx,d,cx,cy,size,opts){
+  opts = opts || {};
+  const pal = palOf(d), P = dogProps(d,{baby:opts.baby});
+  const sc = (size/150) * (opts.fill||1);
+  ctx.save();
+  ctx.translate(cx, cy + (opts.dy||0)*size);
+  ctx.scale(sc, sc);
+  ctx.translate(0, 15);
+  ctx.rotate(opts.tilt||0);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  drawHead(ctx,d,pal,P,{
+    earStyle: opts.ear || earOf(d),
+    eyeStyle: opts.eye || eyeOf(d),
+    eyeColor: opts.eyeColor || eyeColorOf(d),
+    mouth: opts.mouth || 'closed',
+    earFlap: opts.earFlap || 0,
+    mood: opts.mood || '',
+    happyEyes: opts.happyEyes,
+    eyesShut: opts.eyesShut,
+    eyeClosed: opts.eyeClosed
+  });
+  ctx.restore();
+}
+function paintMini(canvas,d,opts){
+  if(!canvas) return;
+  const w = canvas.clientWidth || canvas.width/2 || 60, h = canvas.clientHeight || canvas.height/2 || 54;
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  const W = Math.max(1,Math.round(w*dpr)), H = Math.max(1,Math.round(h*dpr));
+  if(canvas.width!==W || canvas.height!==H){ canvas.width=W; canvas.height=H; }
+  const ctx = canvas.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.scale(dpr,dpr);
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,h); ctx.clip();
+  drawDogHeadIcon(ctx,d,w/2,h/2,Math.min(w,h)*.82,opts||{});
+  ctx.restore();
+}
+
+/* 批量绘制页面上的小头像：data-dog（真实小狗）、data-kind/data-val（向导选项预览） */
+function paintMinis(root){
+  root = root || document;
+  root.querySelectorAll('canvas.mini').forEach(c=>{
+    if(c.dataset.dog){
+      const d = dogById(c.dataset.dog); if(!d) return;
+      paintMini(c, d, {baby: c.dataset.baby==='1' || d.isBaby, mouth:'closed', fill:.98});
+    }else if(c.dataset.kind){
+      const d = draftDog(); const k=c.dataset.kind, v=c.dataset.val;
+      if(k==='breed'){ const b=BREED_BY_ID[v]; if(b) Object.assign(d,{breed:v, ear:b.ear, eye:b.eye, eyeColor:b.eyeColor, coat:'natural'}); }
+      else if(k==='eyeStyle'){ d.eye=v; }
+      else { d[k]=v; }
+      paintMini(c, d, {mouth:'closed', fill:.96});
+    }
+  });
+}
+
+window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,COATS:COATS,EARS:EARS,EYES:EYES,EYE_COLORS:EYE_COLORS,PERSONALITIES:PERSONALITIES};
+})();</script>
+<script>/* 喵汪星港：双存档读取、归一化、216 格图鉴 */
+(function () {
+  'use strict';
+  var HARBOR = window.HarborApp || {};
+  var catMeta = window.HarborCat || {}, dogMeta = window.HarborDog || {};
+  var CAT_BREEDS = catMeta.BREEDS || [], CAT_PAWS = catMeta.PAWS || [];
+  var DOG_BREEDS = dogMeta.BREEDS || [], DOG_COATS = dogMeta.COATS || [];
+
+  var S = {
+    animals: [], byId: {}, counts: {}, catalogue: [],
+    selected: [], side: 'all', status: 'all', q: '', badSave: false, force: false,
+    sources: { cat: 'none', dog: 'none' }
+  };
+  var lastSnapshot = null;
+  var refreshTimer = null;
+  var REFRESH_OPTIONS = [30000, 60000, 600000, 1800000];
+  function readRefreshPref() {
+    try {
+      var d = JSON.parse(localStorage.getItem('harbor0_refresh_pref') || 'null');
+      if (d && Number(d.ms) > 0) return { auto: d.auto !== false, ms: Number(d.ms) };
+    } catch (e) {}
+    return { auto: true, ms: 30000 };
+  }
+  var refreshPref = readRefreshPref();
+  function writeRefreshPref() {
+    try { localStorage.setItem('harbor0_refresh_pref', JSON.stringify(refreshPref)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function pick(list, id, fallback) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return fallback || null;
+  }
+  function readJSON(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { S.badSave = true; return null; }
+  }
+  function hasSave(key) {
+    try { return !!localStorage.getItem(key); } catch (e) { return false; }
+  }
+  function readCats() {
+    var d = readJSON('meow_studio_v3');
+    if (d && Array.isArray(d.cats)) { S.sources.cat = 'save'; return d.cats; }
+    if (location.hash.indexOf('#m=') === 0) {
+      try {
+        var raw = decodeURIComponent(escape(atob(location.hash.slice(3))));
+        var h = JSON.parse(raw);
+        if (h && Array.isArray(h.cats)) { S.sources.cat = 'hash'; return h.cats; }
+      } catch (e) { S.badSave = true; }
+    }
+    return [];
+  }
+  function readDogs() {
+    var d = readJSON('wang_studio_v2');
+    if (d && Array.isArray(d.dogs)) { S.sources.dog = 'save'; return d.dogs; }
+    return [];
+  }
+  function normalize() {
+    var cats = readCats(), dogs = readDogs(), out = [], seen = {};
+    cats.forEach(function (c) {
+      if (!c || !c.id || seen['cat|' + c.id]) return;
+      seen['cat|' + c.id] = 1;
+      var breed = c.breed || 'british', paws = c.paws || 'socks';
+      out.push({
+        side: 'cat', id: c.id, name: c.name || '未命名',
+        breed: breed, breedName: (pick(CAT_BREEDS, breed) || {}).name || breed,
+        variant: paws, variantName: (pick(CAT_PAWS, paws) || {}).name || paws,
+        key: 'cat|' + breed + '|' + paws,
+        parents: [c.motherId, c.fatherId].filter(Boolean),
+        rank: Number(c.care || 0), raw: c
+      });
+    });
+    dogs.forEach(function (d) {
+      if (!d || !d.id || seen['dog|' + d.id]) return;
+      seen['dog|' + d.id] = 1;
+      var breed = d.breed || 'golden', coat = d.coat || 'natural';
+      out.push({
+        side: 'dog', id: d.id, name: d.name || '未命名',
+        breed: breed, breedName: (pick(DOG_BREEDS, breed) || {}).name || breed,
+        variant: coat, variantName: (pick(DOG_COATS, coat) || {}).name || coat,
+        key: 'dog|' + breed + '|' + coat,
+        parents: [d.motherId, d.fatherId].filter(Boolean),
+        rank: Number(d.bond || 0), raw: d
+      });
+    });
+    S.animals = out;
+    S.byId = {};
+    out.forEach(function (a) { S.byId[a.side + '|' + a.id] = a; });
+    S.counts = {};
+    out.forEach(function (a) { S.counts[a.key] = (S.counts[a.key] || 0) + 1; });
+
+    var cat = CAT_BREEDS.map(function (b) {
+      return CAT_PAWS.map(function (p) {
+        return { side: 'cat', key: 'cat|' + b.id + '|' + p.id, breed: b.id, breedName: b.name, variant: p.id, variantName: p.name };
+      });
+    });
+    var dog = DOG_BREEDS.map(function (b) {
+      return DOG_COATS.map(function (c) {
+        return { side: 'dog', key: 'dog|' + b.id + '|' + c.id, breed: b.id, breedName: b.name, variant: c.id, variantName: c.name };
+      });
+    });
+    S.catalogue = [].concat.apply([], cat.concat(dog));
+
+    var keys = Object.keys(S.counts).sort(function (a, b) { return S.counts[a] - S.counts[b]; });
+    var n = keys.length;
+    S.rarity = {};
+    keys.forEach(function (k, i) {
+      S.rarity[k] = i < Math.max(1, Math.floor(n * 0.2)) ? '珍稀' : i < Math.floor(n * 0.7) ? '少见' : '常见';
+    });
+    S.byKey = {};
+    out.forEach(function (a) {
+      if (!S.byKey[a.key] || a.rank > S.byKey[a.key].rank) S.byKey[a.key] = a;
+    });
+  }
+
+  // 显式指向 index.html：file:// 直开时不会自动目录索引，避免只看到文件夹列表
+  function gameURL(side) { return new URL('../' + (side === 'cat' ? 'cat0/index.html' : 'dog0/index.html'), location.href).href; }
+
+  function renderStats() {
+    var unlocked = S.catalogue.filter(function (e) { return S.counts[e.key]; }).length;
+    var total = S.catalogue.length;
+    var cats = S.animals.filter(function (a) { return a.side === 'cat'; }).length;
+    var dogs = S.animals.length - cats;
+    document.getElementById('stats').innerHTML =
+      '<div class="stat">喵星<b>' + cats + '</b></div>' +
+      '<div class="stat">汪星<b>' + dogs + '</b></div>' +
+      '<div class="stat">图鉴<b>' + unlocked + '/' + total + '</b></div>';
+  }
+
+  function artHTML(a, small) {
+    if (!a) return '<div class="lockmark">?</div>';
+    if (a.side === 'cat') return window.HarborCat.renderCat(a.raw);
+    return '<canvas class="dogart" width="' + (small ? 110 : 300) + '" height="' + (small ? 110 : 300) + '" data-dogid="' + esc(a.id) + '"></canvas>';
+  }
+
+  function paintDogs(root) {
+    var list = root.querySelectorAll('canvas[data-dogid]');
+    for (var i = 0; i < list.length; i++) {
+      var cv = list[i], a = S.byId['dog|' + cv.getAttribute('data-dogid')];
+      if (!a) continue;
+      var size = Number(cv.getAttribute('width'));
+      window.HarborDog.drawDog(cv.getContext('2d'), a.raw, { x: size / 2, y: size * 0.88, s: size / 240, pose: 'sit' });
+    }
+  }
+
+  function cardHTML(e) {
+    var a = S.byKey[e.key], n = S.counts[e.key] || 0;
+    var locked = !a;
+    var cls = 'entry ' + e.side + (locked ? ' locked' : '') + (S.selected.indexOf(a ? a.side + '|' + a.id : '__none') >= 0 ? ' picked' : '');
+    var title = locked ? '未收录' : esc(a.name);
+    var badge = locked ? '' : '<span class="rarity r-' + S.rarity[e.key] + '">' + S.rarity[e.key] + ' ×' + n + '</span>';
+    var pickBtn = locked ? '' : '<button class="pick" data-pick="' + esc(a.side + '|' + a.id) + '" title="加入分享卡片">' + (S.selected.indexOf(a.side + '|' + a.id) >= 0 ? '✓' : '＋') + '</button>';
+    return '<article class="' + cls + '" data-key="' + esc(e.key) + '">' +
+      '<div class="art">' + artHTML(a, true) + '</div>' +
+      '<div class="meta"><b>' + title + '</b><span>' + esc(e.breedName) + ' · ' + esc(e.variantName) + '</span></div>' +
+      badge + pickBtn + '</article>';
+  }
+
+  function visibleEntries() {
+    var q = S.q.trim().toLowerCase();
+    return S.catalogue.filter(function (e) {
+      if (S.side === 'cat' && e.side !== 'cat') return false;
+      if (S.side === 'dog' && e.side !== 'dog') return false;
+      var has = !!S.counts[e.key];
+      if (S.status === 'owned' && !has) return false;
+      if (S.status === 'locked' && has) return false;
+      if (!q) return true;
+      var a = S.byKey[e.key];
+      return (e.breedName + e.variantName + (a ? a.name : '')).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function renderGrid() {
+    var view = document.getElementById('view');
+    var goLinks = '<span class="go-links"><a href="' + gameURL('cat') + '">去喵星</a><a href="' + gameURL('dog') + '">去汪星</a></span>';
+    if (!S.animals.length && !S.force) {
+      view.innerHTML = '<section class="panel empty"><h2>还没读到存档</h2><p>先去两颗星球各领养一只，再回来开图鉴。</p>' +
+        '<div class="empty-links"><a href="' + gameURL('cat') + '">去喵星</a><a href="' + gameURL('dog') + '">去汪星</a></div>' +
+        '<button class="ghost" id="forceGrid">仍然浏览空图鉴</button> ' +
+        '<button class="ghost" id="reloadSave">重新读取存档</button>' +
+        '<p class="dim-tip">存档探测：喵星 ' + (hasSave('meow_studio_v3') ? '已找到' : '未找到') +
+        ' · 汪星 ' + (hasSave('wang_studio_v2') ? '已找到' : '未找到') + '</p>' +
+        '<p class="dim-tip">读不到？请确认星港和两款游戏用的是同一种打开方式（本地文件 / 本地服务器 / 线上）。</p></section>';
+      document.getElementById('forceGrid').onclick = function () { S.force = true; renderGrid(); };
+      document.getElementById('reloadSave').onclick = function () { refreshFromStorage(true); };
+      return;
+    }
+    var entries = visibleEntries();
+    var sideTabs = [['all', '全部'], ['cat', '喵星'], ['dog', '汪星']];
+    var statusTabs = [['all', '全部状态'], ['owned', '已收录'], ['locked', '未收录']];
+    view.innerHTML = '<section class="panel book">' +
+      goLinks +
+      '<div class="toolbar"><div class="filters">' +
+        '<div class="tabgroup"><span class="grouplabel">星球</span>' + sideTabs.map(function (t) {
+          return '<button class="tab' + (S.side === t[0] ? ' on' : '') + '" data-side="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="tabgroup"><span class="grouplabel">状态</span>' + statusTabs.map(function (t) {
+          return '<button class="tab' + (S.status === t[0] ? ' on' : '') + '" data-status="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '</div>' +
+      '</div><input id="q" class="q" placeholder="搜名字或品种" value="' + esc(S.q) + '"></div>' +
+      '<div class="grid" id="grid">' + entries.map(cardHTML).join('') + '</div>' +
+      (entries.length ? '' : '<p class="warn">没有符合条件的条目。</p>') +
+      '</section>';
+    paintDogs(document.getElementById('grid'));
+    Array.prototype.forEach.call(view.querySelectorAll('[data-side]'), function (b) {
+      b.onclick = function () { S.side = b.getAttribute('data-side'); renderGrid(); };
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-status]'), function (b) {
+      b.onclick = function () { S.status = b.getAttribute('data-status'); renderGrid(); };
+    });
+    document.getElementById('q').oninput = function (ev) { S.q = ev.target.value; renderGrid(); document.getElementById('q').focus(); };
+    Array.prototype.forEach.call(view.querySelectorAll('.pick'), function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); togglePick(b.getAttribute('data-pick')); };
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('.entry'), function (el) {
+      el.onclick = function () {
+        var a = S.byKey[el.getAttribute('data-key')];
+        if (a) openDetail(a);
+      };
+    });
+    updateBar();
+  }
+
+  function togglePick(uid) {
+    var i = S.selected.indexOf(uid);
+    if (i >= 0) S.selected.splice(i, 1);
+    else if (S.selected.length < 6) S.selected.push(uid);
+    else { toast('卡片最多放 6 只'); return; }
+    renderGrid();
+  }
+
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 1800);
+  }
+
+  function openDetail(a) {
+    var mask = document.getElementById('detailMask') || document.createElement('div');
+    mask.id = 'detailMask'; mask.className = 'mask';
+    var parentNames = a.parents.map(function (pid) {
+      var p = S.byId[a.side + '|' + pid];
+      return p ? p.name : pid;
+    }).join(' × ') || '无记录';
+    var mixedNames = (a.raw.mixed || []).map(function (id) {
+      var list = a.side === 'cat' ? CAT_BREEDS : DOG_BREEDS;
+      return (pick(list, id) || {}).name || id;
+    });
+    var mixedLine = mixedNames.length ? '<p class="dim">混血：' + esc(mixedNames.join(' × ')) + '</p>' : '';
+    mask.innerHTML = '<div class="dlg"><button class="close" id="closeDetail">×</button>' +
+      '<div class="detail-art">' + artHTML(a, false) + '</div>' +
+      '<h3>' + esc(a.name) + '</h3>' +
+      '<p>' + esc(a.breedName) + ' · ' + esc(a.variantName) + '</p>' +
+      '<p class="dim">父母：' + esc(parentNames) + '</p>' +
+      mixedLine +
+      '<p class="dim">收录：' + (S.rarity[a.key] || '常见') + ' · 你拥有 ' + (S.counts[a.key] || 0) + ' 只</p>' +
+      '<a class="btn" href="' + gameURL(a.side) + '">回到' + (a.side === 'cat' ? '喵星' : '汪星') + '</a></div>';
+    if (!mask.parentNode) document.body.appendChild(mask);
+    paintDogs(mask);
+    document.getElementById('closeDetail').onclick = function () { mask.remove(); };
+    mask.onclick = function (ev) { if (ev.target === mask) mask.remove(); };
+  }
+
+  function updateBar() {
+    var bar = document.getElementById('shareBar');
+    if (!bar) return;
+    bar.innerHTML = '<span>已选 <b>' + S.selected.length + '/6</b> 只</span><button id="shareBtn"' + (S.selected.length ? '' : ' disabled') + '>生成分享卡片</button>';
+    if (window.HarborCard && window.HarborCard.bind) window.HarborCard.bind();
+  }
+
+  function storageSnapshot() {
+    var cat = null, dog = null;
+    try { cat = localStorage.getItem('meow_studio_v3'); } catch (e) {}
+    try { dog = localStorage.getItem('wang_studio_v2'); } catch (e) {}
+    return String(cat) + '\u0000' + String(dog) + '\u0000' + location.hash;
+  }
+
+  // 回到星港时重新读档：浏览器后退可能命中 bfcache，页面不会重新执行 init
+  function refreshFromStorage(force) {
+    var snap = storageSnapshot();
+    if (!force && snap === lastSnapshot) return;
+    lastSnapshot = snap;
+    S.badSave = false;
+    S.sources = { cat: 'none', dog: 'none' };
+    normalize();
+    renderStats();
+    renderGrid();
+    var old = document.getElementById('saveWarn');
+    if (old) old.remove();
+    if (S.badSave) {
+      var warn = document.createElement('div');
+      warn.id = 'saveWarn';
+      warn.className = 'warn';
+      warn.textContent = '检测到损坏的存档，已跳过该份数据；其余存档仍可正常查看。';
+      document.getElementById('view').parentNode.insertBefore(warn, document.getElementById('view'));
+    }
+  }
+
+  function applyRefreshPref() {
+    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+    if (refreshPref.auto) {
+      refreshTimer = setInterval(function () { if (!document.hidden) refreshFromStorage(); }, refreshPref.ms);
+    }
+    var btn = document.getElementById('manualRefresh');
+    if (btn) btn.hidden = refreshPref.auto;
+    var st = document.getElementById('refreshStatus');
+    if (st) st.textContent = refreshPref.auto ? '自动获取中 · 每 ' + msLabel(refreshPref.ms) : '手动模式 · 点「立即获取」';
+  }
+
+  function msLabel(ms) {
+    return ms === 30000 ? '30 秒' : ms === 60000 ? '1 分钟' : ms === 600000 ? '10 分钟' : ms === 1800000 ? '30 分钟' : Math.round(ms / 1000) + ' 秒';
+  }
+
+  function init() {
+    var foot = document.querySelector('.foot');
+    foot.insertAdjacentHTML('afterend', '<div class="share-bar" id="shareBar"></div>');
+    if (location.protocol === 'file:' && /Firefox/i.test(navigator.userAgent)) {
+      var tip = document.createElement('div');
+      tip.className = 'browser-tip';
+      tip.innerHTML = '<b>Firefox + 本地文件模式提示</b>：若这里读不到你在喵星/汪星创建的动物，请改用本地服务器打开——' +
+        '先运行 <code>node harbor0/serve.mjs</code>，再访问 <code>http://127.0.0.1:18732/harbor0/index.html</code>。' +
+        '本地文件、本地服务器、线上三个入口的存档互不相通。';
+      document.querySelector('.top').after(tip);
+    }
+    var rc = document.createElement('div');
+    rc.className = 'refresh-controls';
+    rc.innerHTML = '<label class="rc-item"><input type="checkbox" id="autoRefresh"> 自动获取存档</label>' +
+      '<label class="rc-item">间隔 <select id="refreshMs">' +
+      REFRESH_OPTIONS.map(function (ms) { return '<option value="' + ms + '">' + msLabel(ms) + '</option>'; }).join('') +
+      '</select></label>' +
+      '<button class="ghost" id="manualRefresh">立即获取</button>' +
+      '<span class="rc-status" id="refreshStatus"></span>';
+    document.getElementById('view').before(rc);
+
+    var cb = document.getElementById('autoRefresh');
+    var sel = document.getElementById('refreshMs');
+    var btn = document.getElementById('manualRefresh');
+    cb.checked = refreshPref.auto;
+    sel.value = String(refreshPref.ms);
+    if (REFRESH_OPTIONS.indexOf(refreshPref.ms) < 0) {
+      var custom = document.createElement('option');
+      custom.value = String(refreshPref.ms);
+      custom.textContent = msLabel(refreshPref.ms) + '（自定义）';
+      sel.appendChild(custom);
+      sel.value = String(refreshPref.ms);
+    }
+    cb.onchange = function () { refreshPref.auto = cb.checked; writeRefreshPref(); applyRefreshPref(); };
+    sel.onchange = function () { refreshPref.ms = Number(sel.value); writeRefreshPref(); applyRefreshPref(); };
+    btn.onclick = function () {
+      refreshFromStorage(true);
+      var st = document.getElementById('refreshStatus');
+      if (st) st.textContent = '刚刚已获取 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    };
+
+    refreshFromStorage(true);
+    applyRefreshPref();
+    window.addEventListener('pageshow', function (e) { if (e.persisted) refreshFromStorage(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshFromStorage(); });
+    window.__harborReady = true;
+  }
+
+  window.HarborApp = {
+    state: S,
+    selectedAnimals: function () {
+      return S.selected.map(function (uid) { return S.byId[uid]; }).filter(Boolean);
+    },
+    refresh: renderGrid,
+    toast: toast,
+    gameURL: gameURL
+  };
+  init();
+})();
+</script>
+<script>/* 喵汪星港：分享卡片（1080×1350 PNG） */
+(function () {
+  'use strict';
+  var W = 1080, H = 1350, canvas = null, generating = false;
+
+  function stamp() {
+    var d = new Date(), p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+  function catImage(cat) {
+    var svg = window.HarborCat.renderCat(cat.raw);
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('cat svg decode failed')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function text(ctx, s, x, y, size, color, weight) {
+    ctx.font = (weight || 400) + ' ' + size + 'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(s, x, y);
+  }
+  function center(ctx, s, x, y, size, color, weight) {
+    ctx.textAlign = 'center'; text(ctx, s, x, y, size, color, weight); ctx.textAlign = 'left';
+  }
+
+  async function draw(list) {
+    canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff9f4'; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#ef8ba6'; roundRect(ctx, 56, 54, 74, 74, 22); ctx.fill();
+    center(ctx, '港', 93, 106, 40, '#fff', 700);
+    text(ctx, '喵汪星港', 150, 94, 44, '#3d3436', 700);
+    text(ctx, '我的造物图鉴 · ' + stamp(), 152, 132, 22, '#8a7d80', 400);
+
+    var app = window.HarborApp, st = app.state;
+    var cats = st.animals.filter(function (a) { return a.side === 'cat'; }).length;
+    var unlocked = st.catalogue.filter(function (e) { return st.counts[e.key]; }).length;
+    text(ctx, '喵星 ' + cats + '  ·  汪星 ' + (st.animals.length - cats) + '  ·  图鉴 ' + unlocked + '/' + st.catalogue.length,
+      56, 190, 24, '#8a7d80', 500);
+
+    var x0 = 56, y0 = 226, cw = 304, ch = 500, gx = 24, gy = 22;
+    for (var i = 0; i < 6; i++) {
+      var x = x0 + (i % 3) * (cw + gx), y = y0 + Math.floor(i / 3) * (ch + gy);
+      var a = list[i];
+      ctx.fillStyle = a ? (a.side === 'cat' ? '#fff0f4' : '#fff4e8') : '#f6f0eb';
+      roundRect(ctx, x, y, cw, ch, 22); ctx.fill();
+      ctx.strokeStyle = '#f0e2dc'; ctx.lineWidth = 2; ctx.stroke();
+      if (!a) {
+        center(ctx, '空位', x + cw / 2, y + ch / 2, 26, '#cdbdb6', 500);
+        continue;
+      }
+      if (a.side === 'cat') {
+        var img = await catImage(a);
+        ctx.drawImage(img, x + 22, y + 24, cw - 44, cw - 44);
+      } else {
+        window.HarborDog.drawDog(ctx, a.raw, { x: x + cw / 2, y: y + cw - 16, s: (cw - 44) / 240, pose: 'sit' });
+      }
+      var base = y + cw + 14;
+      center(ctx, a.name, x + cw / 2, base + 28, 30, '#3d3436', 700);
+      center(ctx, a.breedName, x + cw / 2, base + 62, 21, '#8a7d80', 400);
+      var rar = st.rarity[a.key] || '常见';
+      ctx.fillStyle = rar === '珍稀' ? '#ffe9ee' : rar === '少见' ? '#fff0df' : '#edf2ef';
+      roundRect(ctx, x + cw / 2 - 62, base + 84, 124, 38, 19); ctx.fill();
+      center(ctx, rar, x + cw / 2, base + 110, 20, rar === '珍稀' ? '#c75476' : rar === '少见' ? '#b57a2a' : '#68806f', 500);
+    }
+
+    ctx.fillStyle = '#3d3436'; ctx.fillRect(56, 1272, 968, 2);
+    text(ctx, location.host + location.pathname, 56, 1316, 20, '#8a7d80', 400);
+    text(ctx, '不上传 · 不联网', 1024, 1316, 20, '#8a7d80', 400);
+    ctx.textAlign = 'left';
+    return canvas;
+  }
+
+  function showPreview() {
+    var mask = document.createElement('div');
+    mask.className = 'mask'; mask.id = 'cardMask';
+    var wrap = document.createElement('div');
+    wrap.className = 'dlg card-dlg';
+    wrap.innerHTML = '<button class="close" id="closeCard">×</button><h3>分享卡片</h3><div class="card-preview"></div>' +
+      '<button class="btn" id="downloadCard">下载 PNG</button>';
+    mask.appendChild(wrap);
+    document.body.appendChild(mask);
+    var holder = wrap.querySelector('.card-preview');
+    holder.appendChild(canvas);
+    document.getElementById('closeCard').onclick = function () { mask.remove(); };
+    mask.onclick = function (ev) { if (ev.target === mask) mask.remove(); };
+    document.getElementById('downloadCard').onclick = download;
+  }
+
+  function download() {
+    canvas.toBlob(function (blob) {
+      if (!blob) { window.HarborApp.toast('导出失败'); return; }
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = '喵汪星港-图鉴-' + stamp() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    }, 'image/png');
+  }
+
+  async function generate() {
+    if (generating) return;
+    generating = true;
+    try {
+      await draw(window.HarborApp.selectedAnimals());
+      showPreview();
+    } catch (e) {
+      window.HarborApp.toast('卡片生成失败：' + e.message);
+      console.error(e);
+    } finally { generating = false; }
+  }
+
+  function bind() {
+    var btn = document.getElementById('shareBtn');
+    if (btn) btn.onclick = generate;
+  }
+
+  window.HarborCard = {
+    bind: bind,
+    generate: generate,
+    exportBlob: function () {
+      return new Promise(function (resolve) {
+        if (!canvas) resolve(null); else canvas.toBlob(resolve, 'image/png');
+      });
+    }
+  };
+  bind();
+})();
+</script>
+</body>
+</html>
