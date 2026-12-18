@@ -145,12 +145,31 @@ main[hidden]{display:none}
 .lab-sample{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;width:110px;text-align:center;font-size:11px;color:var(--muted)}
 .lab-sample-art{width:90px;height:90px;margin:0 auto;display:grid;place-items:center;overflow:hidden}
 .lab-sample-art svg{width:100%;height:100%}.lab-sample-art canvas{width:100%;height:100%}
+.adopt-btn{display:block;margin:6px auto 0;background:var(--cat);color:#fff;border:0;border-radius:8px;padding:4px 12px;font:600 12px inherit;cursor:pointer}
+.adopt-btn:disabled{background:#d9cfc9;color:#fff;cursor:default}
 .lineage-list{margin-top:8px}
 .lineage-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12px}
 .lineage-main b{display:block;font-size:13px}
 .lineage-main span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .lineage-ops{display:flex;gap:6px;margin-top:6px}
 .lineage-detail{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.preset-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.preset-bar label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.preset-bar select{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:13px inherit;background:#fff}
+.preset-count{font-size:11px;color:var(--muted);margin-left:auto}
+.lab-modes{display:flex;gap:8px;margin:12px 0}
+.mode-btn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font:600 13px inherit;cursor:pointer}
+.mode-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lab-form-infer{flex-wrap:wrap}
+.infer-result{margin-top:12px}
+.infer-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12px}
+.infer-pair{flex:1;min-width:0;color:var(--ink)}
+.infer-pair b{font-weight:600}
+.infer-tag{display:inline-block;margin-left:6px;font-size:10px;color:#b57a2a;background:#fff7e6;border-radius:6px;padding:1px 6px}
+.infer-bar{width:120px;flex:none;background:#f6f0eb;border-radius:6px;height:10px;overflow:hidden}
+.infer-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cat),var(--dog))}
+.infer-rate{width:112px;flex:none;text-align:right;color:var(--ink);font-weight:600}
+.infer-rate small{color:var(--muted);font-weight:400}
 @media(max-width:640px){.app{padding:14px 12px 24px}.brand h1{font-size:19px}.grid2{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.panel{padding:12px}.q{width:100%;min-width:0}.share-bar{border-radius:12px;padding:8px 10px}.rc-status{margin-left:0;width:100%}
 .mainnav button{flex:1;padding:9px 4px;font-size:12px}
 .roster-slots,.roster-bench{grid-template-columns:repeat(2,1fr)}
@@ -159,7 +178,8 @@ main[hidden]{display:none}
 .lab-form label{width:100%}.lab-form select{max-width:100%;flex:1}
 .dist-name{width:96px}.dist-val{width:64px}
 .lab-samples{gap:6px}.lab-sample{width:calc(33% - 4px)}
-.lab-sample-art{width:100%;height:auto;aspect-ratio:1/1}}
+.lab-sample-art{width:100%;height:auto;aspect-ratio:1/1}
+.infer-row{flex-wrap:wrap}.infer-bar{width:80px}.infer-rate{width:100px}}
 </style>
 </head>
 <body>
@@ -1955,6 +1975,96 @@ function paintMinis(root){
 
 window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,COATS:COATS,EARS:EARS,EYES:EYES,EYE_COLORS:EYE_COLORS,PERSONALITIES:PERSONALITIES};
 })();</script>
+<script>/* 喵汪星港：后代领养。存 harbor0_adopted_v1，snapshot() 不依赖 HarborApp，供 app.js 归一化时合并。 */
+(function () {
+  'use strict';
+  var KEY = 'harbor0_adopted_v1';
+  var catMeta = window.HarborCat || {}, dogMeta = window.HarborDog || {};
+  var CB = catMeta.BREEDS || [], CP = catMeta.PAWS || [];
+  var DB = dogMeta.BREEDS || [], DC = dogMeta.COATS || [];
+
+  function empty() { return { v: 1, pets: [] }; }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!d || !Array.isArray(d.pets)) return empty();
+      return {
+        v: 1,
+        pets: d.pets.filter(function (p) {
+          return p && p.uid && typeof p.uid === 'string' && p.raw && typeof p.raw === 'object';
+        }).slice(0, 100)
+      };
+    } catch (e) { return empty(); }
+  }
+  var data = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function nameOf(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+    return id || '';
+  }
+  function app() { return window.HarborApp; }
+
+  /* 不依赖 HarborApp：app.js normalize() 在 init 前调用 */
+  function snapshot() { return data.pets; }
+
+  function find(uid) {
+    for (var i = 0; i < data.pets.length; i++) if (data.pets[i].uid === uid) return data.pets[i];
+    return null;
+  }
+
+  /* raw 来自 lab.makeOffspring；meta 提供父母摘要 */
+  function adopt(raw, mom, dad) {
+    if (!raw || !raw.id) return { ok: false, msg: '无效的后代' };
+    var uid = 'lab|' + raw.id;
+    if (find(uid)) return { ok: false, msg: '这位已经在星港了' };
+    var side = raw.side === 'dog' ? 'dog' : 'cat';
+    var breed = raw.breed || (side === 'cat' ? 'british' : 'golden');
+    var variant = side === 'cat' ? (raw.paws || 'socks') : (raw.coat || 'natural');
+    var breedName = nameOf(side === 'cat' ? CB : DB, breed);
+    var variantName = nameOf(side === 'cat' ? CP : DC, variant);
+    // mom/dad 来自 byId：真实动物键是 side|id（无 uid 字段），领养后代才是 lab|xxx 的 uid。
+    // 用 uid || side|id 兜底，保证谱系链两种来源都能记录。
+    var pid = function (a) { return a && (a.uid || (a.side + '|' + a.id)); };
+    var parents = [pid(mom), pid(dad)].filter(Boolean);
+    data.pets.unshift({
+      uid: uid,
+      raw: raw,
+      id: raw.id,
+      name: raw.name || '领养后代',
+      side: side,
+      breed: breed,
+      breedName: breedName,
+      variant: variant,
+      variantName: variantName,
+      key: side + '|' + breed + '|' + variant,
+      parents: parents,
+      motherName: mom ? mom.name : '未知',
+      fatherName: dad ? dad.name : '未知',
+      adoptedAt: Date.now()
+    });
+    save();
+    if (app()) app().reload();
+    return { ok: true, uid: uid };
+  }
+
+  function remove(uid) {
+    data.pets = data.pets.filter(function (p) { return p.uid !== uid; });
+    save();
+    if (app()) app().reload();
+  }
+
+  window.HarborAdopt = {
+    snapshot: snapshot,
+    adopt: adopt,
+    remove: remove,
+    find: find,
+    data: function () { return data; }
+  };
+})();
+</script>
 <script>/* 喵汪星港：双存档读取、归一化、216 格图鉴 */
 (function () {
   'use strict';
@@ -2075,6 +2185,21 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     out.forEach(function (a) {
       if (!S.byKey[a.key] || a.rank > S.byKey[a.key].rank) S.byKey[a.key] = a;
     });
+
+    // 合并领养后代（虚拟个体）：进 S.animals / S.byId 以便小队入驻与渲染，
+    // 但不计入图鉴 counts/rarity，也不解锁 216 格。
+    var adopted = (window.HarborAdopt && window.HarborAdopt.snapshot) ? window.HarborAdopt.snapshot() : [];
+    adopted.forEach(function (p) {
+      var a = {
+        side: p.side, id: p.id, name: p.name,
+        breed: p.breed, breedName: p.breedName,
+        variant: p.variant, variantName: p.variantName,
+        key: p.key, parents: p.parents || [], rank: 0,
+        raw: p.raw, virtual: true, uid: p.uid
+      };
+      out.push(a);
+      S.byId[p.uid] = a;
+    });
   }
 
   // 显式指向 index.html：file:// 直开时不会自动目录索引，避免只看到文件夹列表
@@ -2094,13 +2219,15 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   function artHTML(a, small) {
     if (!a) return '<div class="lockmark">?</div>';
     if (a.side === 'cat') return window.HarborCat.renderCat(a.raw);
-    return '<canvas class="dogart" width="' + (small ? 110 : 300) + '" height="' + (small ? 110 : 300) + '" data-dogid="' + esc(a.id) + '"></canvas>';
+    var ref = a.virtual ? a.uid : a.id;
+    return '<canvas class="dogart" width="' + (small ? 110 : 300) + '" height="' + (small ? 110 : 300) + '" data-dogid="' + esc(ref) + '"></canvas>';
   }
 
   function paintDogs(root) {
     var list = root.querySelectorAll('canvas[data-dogid]');
     for (var i = 0; i < list.length; i++) {
-      var cv = list[i], a = S.byId['dog|' + cv.getAttribute('data-dogid')];
+      var cv = list[i], ref = cv.getAttribute('data-dogid');
+      var a = S.byId[ref] || S.byId['dog|' + ref];
       if (!a) continue;
       var size = Number(cv.getAttribute('width'));
       window.HarborDog.drawDog(cv.getContext('2d'), a.raw, { x: size / 2, y: size * 0.88, s: size / 240, pose: 'sit' });
@@ -2204,7 +2331,8 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     var mask = document.getElementById('detailMask') || document.createElement('div');
     mask.id = 'detailMask'; mask.className = 'mask';
     var parentNames = a.parents.map(function (pid) {
-      var p = S.byId[a.side + '|' + pid];
+      // 真实动物的 parents 是原始 id（需拼 side|id）；领养后代存的是完整 uid（lab|xxx / side|id）。先按完整 uid 查，回退到拼接。
+      var p = S.byId[pid] || S.byId[a.side + '|' + pid];
       return p ? p.name : pid;
     }).join(' × ') || '无记录';
     var mixedNames = (a.raw.mixed || []).map(function (id) {
@@ -2354,6 +2482,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       return S.selected.map(function (uid) { return S.byId[uid]; }).filter(Boolean);
     },
     refresh: renderGrid,
+    reload: function () { refreshFromStorage(true); },
     toast: toast,
     gameURL: gameURL,
     addRefreshHook: function (fn) { if (typeof fn === 'function') refreshHooks.push(fn); },
@@ -2370,11 +2499,13 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   init();
 })();
 </script>
-<script>/* 喵汪星港：角色入驻与编排（星港小队）。只读游戏存档，不改两款游戏的 key。 */
+<script>/* 喵汪星港：角色入驻与编排（星港小队）。只读游戏存档，不改两款游戏的 key。
+   L3：多预设（v2）。为兼容 L2 测试与旧脚本，根级仍镜像当前预设的 name/members。 */
 (function () {
   'use strict';
   var KEY = 'harbor0_roster_v1';
   var MAX_ACTIVE = 6;
+  var MAX_PRESETS = 6;
   var data = load();
 
   function esc(s) {
@@ -2382,32 +2513,74 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
   }
-  function empty() { return { v: 1, name: '星港小队', maxActive: MAX_ACTIVE, members: [] }; }
+  function makePreset(id, name) { return { id: id, name: name || '星港小队', members: [] }; }
+  function empty() {
+    return { v: 2, active: 'p1', maxActive: MAX_ACTIVE, presets: [makePreset('p1', '星港小队')] };
+  }
+  function normMembers(list) {
+    return (list || []).filter(function (m) { return m && typeof m.uid === 'string'; }).map(function (m) {
+      return { uid: m.uid, status: m.status === 'active' ? 'active' : 'bench' };
+    });
+  }
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!d || !Array.isArray(d.members)) return empty();
-      return {
-        v: 1, name: d.name || '星港小队', maxActive: MAX_ACTIVE,
-        members: d.members.filter(function (m) { return m && typeof m.uid === 'string'; }).map(function (m) {
-          return { uid: m.uid, status: m.status === 'active' ? 'active' : 'bench' };
-        })
-      };
+      if (!d) return empty();
+      var presets = [];
+      if (Array.isArray(d.presets) && d.presets.length) {
+        // v2：多套预设
+        presets = d.presets.slice(0, MAX_PRESETS).filter(function (p) { return p && Array.isArray(p.members); }).map(function (p, i) {
+          return {
+            id: p.id || ('p' + (i + 1)),
+            name: p.name || ('小队 ' + (i + 1)),
+            members: p.members.filter(function (m) { return m && typeof m.uid === 'string'; }).map(function (m) {
+              return { uid: m.uid, status: m.status === 'active' ? 'active' : 'bench' };
+            })
+          };
+        });
+        if (!presets.length) return empty();
+        var active = d.active;
+        if (!presets.some(function (p) { return p.id === active; })) active = presets[0].id;
+        return { v: 2, active: active, maxActive: MAX_ACTIVE, presets: presets };
+      }
+      if (Array.isArray(d.members)) {
+        // v1 兼容：单套转 p1
+        return { v: 2, active: 'p1', maxActive: MAX_ACTIVE,
+          presets: [makePreset('p1', d.name || '星港小队')],
+          _legacyMembers: normMembers(d.members) };
+      }
+      return empty();
     } catch (e) { return empty(); }
   }
+  // 把 legacy 成员迁入 p1（load 返回后执行一次）
+  if (data._legacyMembers) { data.presets[0].members = data._legacyMembers; delete data._legacyMembers; }
+
+  function cur() {
+    for (var i = 0; i < data.presets.length; i++) if (data.presets[i].id === data.active) return data.presets[i];
+    return data.presets[0];
+  }
+  function M() { return cur().members; }
   function save() {
+    var c = cur();
+    // 根级镜像：兼容 L2 测试与旧读取方（读 data.name / data.members）
+    data.name = c.name;
+    data.members = c.members;
+    data.v = 2;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
   }
   function app() { return window.HarborApp; }
   function state() { return app().state; }
+  // 虚拟后代的 uid 是 lab|xxx，与真实的 side|id 不同，统一走这里
+  function uidOf(a) { return a.uid || (a.side + '|' + a.id); }
   function activeCount() {
-    return data.members.filter(function (m) { return m.status === 'active'; }).length;
+    return M().filter(function (m) { return m.status === 'active'; }).length;
   }
   function activeUIDs() {
-    return data.members.filter(function (m) { return m.status === 'active'; }).map(function (m) { return m.uid; });
+    return M().filter(function (m) { return m.status === 'active'; }).map(function (m) { return m.uid; });
   }
   function findMember(uid) {
-    for (var i = 0; i < data.members.length; i++) if (data.members[i].uid === uid) return data.members[i];
+    var ms = M();
+    for (var i = 0; i < ms.length; i++) if (ms[i].uid === uid) return ms[i];
     return null;
   }
   function memberLabel(uid) {
@@ -2418,11 +2591,12 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
 
   function enlist(uid) {
     if (findMember(uid)) { app().toast('这位已经在队里了'); return; }
-    data.members.push({ uid: uid, status: 'bench' });
+    M().push({ uid: uid, status: 'bench' });
     save(); render(); app().toast('已入驻，当前在待命区');
   }
   function remove(uid) {
-    data.members = data.members.filter(function (m) { return m.uid !== uid; });
+    var c = cur();
+    c.members = c.members.filter(function (m) { return m.uid !== uid; });
     save(); render();
   }
   function toggleStatus(uid) {
@@ -2435,27 +2609,57 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     save(); render();
   }
   function move(uid, dir) {
-    var actives = data.members.filter(function (m) { return m.status === 'active'; });
+    var c = cur();
+    var actives = c.members.filter(function (m) { return m.status === 'active'; });
     var i = -1;
     for (var k = 0; k < actives.length; k++) if (actives[k].uid === uid) i = k;
     var j = i + dir;
     if (i < 0 || j < 0 || j >= actives.length) return;
     var tmp = actives[i]; actives[i] = actives[j]; actives[j] = tmp;
-    // 写回原数组：用 active 序列重新占位，bench 保持相对顺序
     var out = [], ai = 0;
-    data.members.forEach(function (m) {
+    c.members.forEach(function (m) {
       if (m.status === 'active') out.push(actives[ai++]);
       else out.push(m);
     });
-    data.members = out; save(); render();
+    c.members = out; save(); render();
   }
   function clearInvalid() {
-    var removed = 0;
-    data.members = data.members.filter(function (m) {
+    var c = cur(), removed = 0;
+    c.members = c.members.filter(function (m) {
       if (!state().byId[m.uid]) { removed++; return false; }
       return true;
     });
     save(); render(); app().toast('已移除 ' + removed + ' 位失效成员');
+  }
+
+  /* ---------- 预设操作 ---------- */
+  function nextPresetID() {
+    var i = 1;
+    while (data.presets.some(function (p) { return p.id === 'p' + i; })) i++;
+    return 'p' + i;
+  }
+  function switchPreset(id) {
+    if (!data.presets.some(function (p) { return p.id === id; })) return;
+    data.active = id; save(); render();
+  }
+  function newPreset() {
+    if (data.presets.length >= MAX_PRESETS) { app().toast('最多 ' + MAX_PRESETS + ' 套阵容'); return; }
+    var p = makePreset(nextPresetID(), '小队 ' + (data.presets.length + 1));
+    data.presets.push(p); data.active = p.id; save(); render(); app().toast('已新建预设');
+  }
+  function copyPreset() {
+    if (data.presets.length >= MAX_PRESETS) { app().toast('最多 ' + MAX_PRESETS + ' 套阵容'); return; }
+    var c = cur();
+    var p = makePreset(nextPresetID(), c.name + ' 副本');
+    p.members = c.members.map(function (m) { return { uid: m.uid, status: m.status }; });
+    data.presets.push(p); data.active = p.id; save(); render(); app().toast('已复制预设');
+  }
+  function delPreset() {
+    if (data.presets.length <= 1) { app().toast('至少保留一套阵容'); return; }
+    var idx = data.presets.findIndex(function (p) { return p.id === data.active; });
+    data.presets.splice(idx, 1);
+    data.active = data.presets[Math.max(0, idx - 1)].id;
+    save(); render(); app().toast('已删除预设');
   }
 
   function artFor(uid) {
@@ -2484,21 +2688,33 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   function render() {
     var host = document.getElementById('rosterView');
     if (!host) return;
-    var actives = data.members.filter(function (m) { return m.status === 'active'; });
-    var benches = data.members.filter(function (m) { return m.status === 'bench'; });
-    var invalid = data.members.filter(function (m) { return !state().byId[m.uid]; }).length;
+    var c = cur(), members = c.members;
+    var actives = members.filter(function (m) { return m.status === 'active'; });
+    var benches = members.filter(function (m) { return m.status === 'bench'; });
+    var invalid = members.filter(function (m) { return !state().byId[m.uid]; }).length;
     var animals = state().animals;
-    var candidates = animals.filter(function (a) { return !findMember(a.side + '|' + a.id); });
+    var candidates = animals.filter(function (a) { return !findMember(uidOf(a)); });
+
+    var presetBar = '<div class="preset-bar">' +
+      '<label>阵容预设 <select id="presetSel">' + data.presets.map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === data.active ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+      }).join('') + '</select></label>' +
+      '<button class="ghost" id="presetNew">新建</button>' +
+      '<button class="ghost" id="presetCopy">复制</button>' +
+      '<button class="ghost" id="presetDel"' + (data.presets.length <= 1 ? ' disabled' : '') + '>删除</button>' +
+      '<span class="preset-count">' + data.presets.length + '/' + MAX_PRESETS + ' 套</span>' +
+      '</div>';
 
     var html = '<section class="panel roster">' +
-      '<div class="roster-head"><div><h2>' + esc(data.name) + '</h2>' +
-      '<p class="dim">上阵 ' + actives.length + '/' + MAX_ACTIVE + ' · 待命 ' + benches.length + ' · 共 ' + data.members.length + ' 位' +
+      presetBar +
+      '<div class="roster-head"><div><h2>' + esc(c.name) + '</h2>' +
+      '<p class="dim">上阵 ' + actives.length + '/' + MAX_ACTIVE + ' · 待命 ' + benches.length + ' · 共 ' + members.length + ' 位' +
       (invalid ? ' · <span class="danger-text">' + invalid + ' 位失效</span>' : '') + '</p></div>' +
-      '<div class="roster-name-edit"><input id="rosterName" class="q" value="' + esc(data.name) + '" maxlength="24" placeholder="小队名称"><button class="ghost" id="renameRoster">改名</button></div></div>' +
+      '<div class="roster-name-edit"><input id="rosterName" class="q" value="' + esc(c.name) + '" maxlength="24" placeholder="小队名称"><button class="ghost" id="renameRoster">改名</button></div></div>' +
 
       '<div class="roster-enlist"><label>从星港动物入驻 <select id="enlistSel"' + (candidates.length ? '' : ' disabled') + '>' +
       (candidates.length ? candidates.map(function (a) {
-        return '<option value="' + esc(a.side + '|' + a.id) + '">' + esc(memberLabel(a.side + '|' + a.id)) + '</option>';
+        return '<option value="' + esc(uidOf(a)) + '">' + esc(memberLabel(uidOf(a))) + '</option>';
       }).join('') : '<option value="">暂无可入驻动物</option>') +
       '</select></label><button class="ghost" id="enlistBtn"' + (candidates.length ? '' : ' disabled') + '>入驻</button>' +
       '<a class="ghost linkish" href="' + app().gameURL('cat') + '">去喵星</a>' +
@@ -2516,6 +2732,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       '<div class="roster-actions">' +
       '<button class="ghost" id="fillFromCatalogue">用已收录填满上阵</button>' +
       '<button class="ghost" id="clearActive">全部待命</button>' +
+      '<button class="ghost" id="teamPoster">生成小队海报</button>' +
       (invalid ? '<button class="ghost danger-text" id="clearInvalid">移除失效成员</button>' : '') +
       '</div>' +
       '<h3 class="subhead">待命区 <small>' + benches.length + ' 位</small></h3>' +
@@ -2524,17 +2741,26 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       '</section>';
     host.innerHTML = html;
 
+    document.getElementById('presetSel').onchange = function (e) { switchPreset(e.target.value); };
+    document.getElementById('presetNew').onclick = newPreset;
+    document.getElementById('presetCopy').onclick = copyPreset;
+    var pd = document.getElementById('presetDel');
+    if (pd) pd.onclick = delPreset;
     var nameInput = document.getElementById('rosterName');
     document.getElementById('renameRoster').onclick = function () {
       var v = nameInput.value.trim();
       if (!v) { app().toast('名称不能为空'); return; }
-      data.name = v; save(); render();
+      c.name = v; save(); render();
     };
     var sel = document.getElementById('enlistSel');
     document.getElementById('enlistBtn').onclick = function () { if (sel.value) enlist(sel.value); };
     document.getElementById('fillFromCatalogue').onclick = fillFromCatalogue;
     document.getElementById('clearActive').onclick = function () {
-      data.members.forEach(function (m) { m.status = 'bench'; }); save(); render();
+      M().forEach(function (m) { m.status = 'bench'; }); save(); render();
+    };
+    document.getElementById('teamPoster').onclick = function () {
+      if (window.HarborCard && window.HarborCard.generateTeam) window.HarborCard.generateTeam();
+      else app().toast('海报功能暂不可用');
     };
     var ci = document.getElementById('clearInvalid');
     if (ci) ci.onclick = clearInvalid;
@@ -2553,7 +2779,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
 
   function fillFromCatalogue() {
     var filled = activeCount();
-    var pool = data.members.filter(function (m) {
+    var pool = M().filter(function (m) {
       return m.status === 'bench' && !!state().byId[m.uid];
     });
     for (var i = 0; i < pool.length && filled < MAX_ACTIVE; i++, filled++) pool[i].status = 'active';
@@ -2564,6 +2790,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   window.HarborRoster = {
     render: render,
     activeUIDs: activeUIDs,
+    currentName: function () { return cur().name; },
     data: function () { return data; }
   };
   if (app()) app().addRefreshHook(function () { if (app().switchView && document.getElementById('rosterView') && !document.getElementById('rosterView').hidden) render(); });
@@ -2579,7 +2806,8 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   var CB = catMeta.BREEDS || [], CP = catMeta.PAWS || [], CE = catMeta.EYES || [], CEc = catMeta.EYE_COLORS || [], CPer = catMeta.PERSONS || [];
   var DB = dogMeta.BREEDS || [], DC = dogMeta.COATS || [], DE = dogMeta.EARS || [], DEc = dogMeta.EYE_COLORS || [], DPer = dogMeta.PERSONALITIES || [];
 
-  var form = { mother: '', father: '', n: 1000 };
+  var form = { mother: '', father: '', n: 1000, mode: 'forward', targetSide: 'cat', targetBreed: '', targetVariant: '' };
+  var lastInfer = null;
   var lastResult = null;
   var records = load();
 
@@ -2604,6 +2832,9 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
     return id;
   }
+  // 真实动物索引用 side|id，领养后代是虚拟个体、索引键是 uid（lab|xxx）。
+  // 统一走这里，避免下拉框用 side|id 生成 value 却与 byId 的 uid 键对不上。
+  function uidOf(a) { return a.uid || (a.side + '|' + a.id); }
   function app() { return window.HarborApp; }
   function state() { return app() ? app().state : { animals: [] }; }
 
@@ -2733,9 +2964,47 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     return {
       n: n, sideSplit: sideSplit, dist: dist,
       mixedRate: mixed / n, mutantCoatRate: mutant / n, sample: samples,
-      mother: { uid: a.side + '|' + a.id, name: a.name, side: a.side, breed: a.raw.breed, variant: a.side === 'cat' ? a.raw.paws : a.raw.coat },
-      father: { uid: b.side + '|' + b.id, name: b.name, side: b.side, breed: b.raw.breed, variant: b.side === 'cat' ? b.raw.paws : b.raw.coat }
+      mother: { uid: uidOf(a), name: a.name, side: a.side, breed: a.raw.breed, variant: a.side === 'cat' ? a.raw.paws : a.raw.coat },
+      father: { uid: uidOf(b), name: b.name, side: b.side, breed: b.raw.breed, variant: b.side === 'cat' ? b.raw.paws : b.raw.coat }
     };
+  }
+
+  /* ---------- 目标反推（L3 步骤 2） ---------- */
+  // target: {side, breed, variant}；pool: animal[]；返回按命中率降序的 Top N
+  // 复用同一个 makeOffspring，规则与正向模拟完全一致；固定种子保证可复现
+  var INFER_SEED = 20261218;
+  var INFER_TRIALS = 200;
+  var INFER_POOL_CAP = 40;
+  function inferParents(target, pool, topN) {
+    pool = pool || state().animals || [];
+    topN = topN || 8;
+    if (!target || !target.side || !target.breed) return [];
+    // 候选按 rank 降序取前 N，避免 O(N^2) 卡 UI
+    var list = pool.slice().sort(function (a, b) { return (b.rank || 0) - (a.rank || 0); }).slice(0, INFER_POOL_CAP);
+    var rows = [];
+    for (var i = 0; i < list.length; i++) {
+      for (var j = i + 1; j < list.length; j++) {
+        var a = list[i], b = list[j];
+        var rng = mulberry32(INFER_SEED + i * 131 + j);
+        var hit = 0;
+        for (var k = 0; k < INFER_TRIALS; k++) {
+          var kid = makeOffspring(a, b, rng);
+          if (kid.side === target.side && kid.breed === target.breed && kid.variant === target.variant) hit++;
+        }
+        if (hit > 0) {
+          rows.push({
+            a: a, b: b,
+            aUID: a.uid || a.side + '|' + a.id, bUID: b.uid || b.side + '|' + b.id,
+            aName: a.name, bName: b.name,
+            target: target,
+            cross: a.side !== b.side,
+            hit: hit, rate: hit / INFER_TRIALS
+          });
+        }
+      }
+    }
+    rows.sort(function (x, y) { return y.rate - x.rate || x.cross - y.cross; });
+    return rows.slice(0, topN);
   }
 
   /* ---------- 谱系（步骤 3） ---------- */
@@ -2776,7 +3045,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     var list = state().animals;
     if (!list.length) return '<option value="">暂无动物</option>';
     return list.map(function (a) {
-      var v = a.side + '|' + a.id;
+      var v = uidOf(a);
       return '<option value="' + esc(v) + '"' + (sel === v ? ' selected' : '') + '>' +
         esc(a.name + ' · ' + a.breedName + ' · ' + (a.side === 'cat' ? '喵' : '汪')) + '</option>';
     }).join('');
@@ -2806,9 +3075,11 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       '<div class="dist">' + bars + '</div>' +
       '<h3 class="subhead">样本后代 <small>真实外观渲染</small></h3>' +
       '<div class="lab-samples" id="labSamples">' + r.sample.map(function (raw, i) {
+        var adopted = window.HarborAdopt && window.HarborAdopt.find('lab|' + raw.id);
         return '<div class="lab-sample" data-i="' + i + '"><div class="lab-sample-art">' +
           (raw.side === 'cat' ? window.HarborCat.renderCat(raw) : '<canvas class="dogart" width="110" height="110" data-sample="' + i + '"></canvas>') +
-          '</div><span>' + esc(nameOf(raw.side === 'cat' ? CB : DB, raw.breed)) + (raw.mixed ? ' · 混血' : '') + '</span></div>';
+          '</div><span>' + esc(nameOf(raw.side === 'cat' ? CB : DB, raw.breed)) + (raw.mixed ? ' · 混血' : '') + '</span>' +
+          '<button class="mini adopt-btn" data-adopt="' + i + '"' + (adopted ? ' disabled' : '') + '>' + (adopted ? '已领养' : '领养') + '</button></div>';
       }).join('') + '</div>' +
       '<button class="ghost" id="saveLineage">保存为谱系记录</button>' +
       '</div>';
@@ -2838,17 +3109,45 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     host.innerHTML = '<p class="dim">喵 ' + r.sideSplit.cat + ' · 汪 ' + r.sideSplit.dog + ' · 混血 ' + pct(r.mixedRate) + '</p><div class="dist">' + bars + '</div>';
   }
 
+  function targetBreedOpts(side, sel) {
+    var list = side === 'dog' ? DB : CB;
+    return list.map(function (b) {
+      return '<option value="' + esc(b.id) + '"' + (sel === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>';
+    }).join('');
+  }
+  function targetVariantOpts(side, sel) {
+    var list = side === 'dog' ? DC : CP;
+    return list.map(function (v) {
+      return '<option value="' + esc(v.id) + '"' + (sel === v.id ? ' selected' : '') + '>' + esc(v.name) + '</option>';
+    }).join('');
+  }
+  function inferHTML() {
+    if (!lastInfer) return '';
+    var rowsHtml = lastInfer.length ? lastInfer.map(function (r, i) {
+      var breedName = nameOf(r.a.side === 'cat' ? CB : DB, r.target.breed);
+      var variantName = nameOf(r.a.side === 'cat' ? CP : DC, r.target.variant);
+      return '<div class="infer-row"><div class="infer-pair"><b>' + esc(r.aName) + '</b> × <b>' + esc(r.bName) + '</b>' +
+        (r.cross ? '<span class="infer-tag">跨物种假设</span>' : '') + '</div>' +
+        '<div class="infer-bar"><i style="width:' + (r.rate * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="infer-rate">' + pct(r.rate) + ' <small>' + r.hit + '/' + INFER_TRIALS + '</small></div>' +
+        '<button class="mini" data-usepair="' + i + '">用这对</button></div>';
+    }).join('') : '<p class="warn">没有可行父母：当前动物无法生出 ' + esc(lastInfer.targetLabel || '该目标') + '。</p>';
+    return '<div class="lab-result infer-result">' +
+      '<h3 class="subhead">反推结果 <small>目标 ' + esc(lastInfer.targetLabel || '') + ' · 每对 ' + INFER_TRIALS + ' 次固定种子</small></h3>' +
+      rowsHtml + '</div>';
+  }
+
   function ensureDefaults() {
     var list = state().animals;
     if (!list.length) return;
     if (!state().byId[form.mother]) {
       var c = list.filter(function (a) { return a.side === 'cat'; })[0];
-      form.mother = (c || list[0]).side + '|' + (c || list[0]).id;
+      form.mother = uidOf(c || list[0]);
     }
     if (!state().byId[form.father]) {
-      var d = list.filter(function (a) { return a.side === 'dog' && (a.side + '|' + a.id) !== form.mother; })[0] ||
-              list.filter(function (a) { return (a.side + '|' + a.id) !== form.mother; })[0];
-      if (d) form.father = d.side + '|' + d.id;
+      var d = list.filter(function (a) { return a.side === 'dog' && uidOf(a) !== form.mother; })[0] ||
+              list.filter(function (a) { return uidOf(a) !== form.mother; })[0];
+      if (d) form.father = uidOf(d);
     }
   }
 
@@ -2857,10 +3156,15 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     if (!host) return;
     ensureDefaults();
     var hasAnimals = state().animals.length > 0;
-    host.innerHTML = '<section class="panel lab">' +
-      '<h2>繁育实验室</h2>' +
-      '<p class="dim">按两款游戏的真实遗传规则预测后代外观。猫的 eye 取父母之一、爪色各 50%；狗的毛色有 1/3 来自第三方突变。</p>' +
-      '<div class="lab-form">' +
+    if (!form.targetBreed) form.targetBreed = (form.targetSide === 'dog' ? DB : CB).length ? (form.targetSide === 'dog' ? DB : CB)[0].id : '';
+    if (!form.targetVariant) form.targetVariant = (form.targetSide === 'dog' ? DC : CP).length ? (form.targetSide === 'dog' ? DC : CP)[0].id : '';
+
+    var modes = [['forward', '正向模拟'], ['infer', '目标反推']];
+    var modeBar = '<div class="lab-modes">' + modes.map(function (m) {
+      return '<button class="mode-btn' + (form.mode === m[0] ? ' on' : '') + '" data-mode="' + m[0] + '">' + m[1] + '</button>';
+    }).join('') + '</div>';
+
+    var forwardForm = '<div class="lab-form">' +
         '<label>母方 <select id="labMom"' + (hasAnimals ? '' : ' disabled') + '>' + animalOptions(form.mother) + '</select></label>' +
         '<span class="cross">×</span>' +
         '<label>父方 <select id="labDad"' + (hasAnimals ? '' : ' disabled') + '>' + animalOptions(form.father) + '</select></label>' +
@@ -2868,23 +3172,74 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
           return '<option value="' + n + '"' + (form.n === n ? ' selected' : '') + '>' + n + '</option>';
         }).join('') + '</select></label>' +
         '<button class="ghost" id="labRun"' + (hasAnimals ? '' : ' disabled') + '>开始模拟</button>' +
+      '</div>';
+
+    var inferForm = '<div class="lab-form lab-form-infer">' +
+        '<label>目标物种 <select id="inferSide">' +
+          '<option value="cat"' + (form.targetSide === 'cat' ? ' selected' : '') + '>喵星</option>' +
+          '<option value="dog"' + (form.targetSide === 'dog' ? ' selected' : '') + '>汪星</option>' +
+        '</select></label>' +
+        '<label>目标品种 <select id="inferBreed">' + targetBreedOpts(form.targetSide, form.targetBreed) + '</select></label>' +
+        '<label>目标外观 <select id="inferVariant">' + targetVariantOpts(form.targetSide, form.targetVariant) + '</select></label>' +
+        '<button class="ghost" id="inferRun"' + (hasAnimals ? '' : ' disabled') + '>反推父母</button>' +
       '</div>' +
+      '<p class="dim">从你现有的动物里穷举所有父母组合，按生出的目标外观命中率排序（每对固定 200 次，结果可复现）。</p>';
+
+    host.innerHTML = '<section class="panel lab">' +
+      '<h2>繁育实验室</h2>' +
+      '<p class="dim">按两款游戏的真实遗传规则预测后代外观。猫的 eye 取父母之一、爪色各 50%；狗的毛色有 1/3 来自第三方突变。</p>' +
+      modeBar +
+      (form.mode === 'forward' ? forwardForm : inferForm) +
       (hasAnimals ? '' : '<p class="warn">先在喵星/汪星创造动物，回到星港即可在此配对。</p>') +
-      '<div id="labResultHolder">' + resultHTML() + '</div>' +
+      '<div id="labResultHolder">' + (form.mode === 'forward' ? resultHTML() : inferHTML()) + '</div>' +
       lineageHTML() +
       '</section>';
 
-    var momSel = document.getElementById('labMom'), dadSel = document.getElementById('labDad'), nSel = document.getElementById('labN');
-    momSel.onchange = function () { form.mother = momSel.value; };
-    dadSel.onchange = function () { form.father = dadSel.value; };
-    nSel.onchange = function () { form.n = Number(nSel.value); };
-    document.getElementById('labRun').onclick = function () {
-      var a = state().byId[form.mother], b = state().byId[form.father];
-      if (!a || !b) { app().toast('请先选择父母双方'); return; }
-      if (form.mother === form.father) { app().toast('父母不能是同一只'); return; }
-      lastResult = simulate(a, b, form.n);
-      render();
-    };
+    Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), function (btn) {
+      btn.onclick = function () { form.mode = btn.getAttribute('data-mode'); render(); };
+    });
+
+    if (form.mode === 'forward') {
+      var momSel = document.getElementById('labMom'), dadSel = document.getElementById('labDad'), nSel = document.getElementById('labN');
+      momSel.onchange = function () { form.mother = momSel.value; };
+      dadSel.onchange = function () { form.father = dadSel.value; };
+      nSel.onchange = function () { form.n = Number(nSel.value); };
+      document.getElementById('labRun').onclick = function () {
+        var a = state().byId[form.mother], b = state().byId[form.father];
+        if (!a || !b) { app().toast('请先选择父母双方'); return; }
+        if (form.mother === form.father) { app().toast('父母不能是同一只'); return; }
+        lastResult = simulate(a, b, form.n);
+        render();
+      };
+    } else {
+      var sideSel = document.getElementById('inferSide'), breedSel = document.getElementById('inferBreed'), variantSel = document.getElementById('inferVariant');
+      sideSel.onchange = function () {
+        form.targetSide = sideSel.value;
+        form.targetBreed = (form.targetSide === 'dog' ? DB : CB).length ? (form.targetSide === 'dog' ? DB : CB)[0].id : '';
+        form.targetVariant = (form.targetSide === 'dog' ? DC : CP).length ? (form.targetSide === 'dog' ? DC : CP)[0].id : '';
+        render();
+      };
+      breedSel.onchange = function () { form.targetBreed = breedSel.value; };
+      variantSel.onchange = function () { form.targetVariant = variantSel.value; };
+      document.getElementById('inferRun').onclick = function () {
+        if (!hasAnimals) { app().toast('请先创造动物'); return; }
+        var target = { side: form.targetSide, breed: form.targetBreed, variant: form.targetVariant };
+        var rows = inferParents(target, state().animals, 8);
+        lastInfer = rows;
+        lastInfer.target = target;
+        lastInfer.targetLabel = nameOf(form.targetSide === 'dog' ? DB : CB, form.targetBreed) + ' · ' + nameOf(form.targetSide === 'dog' ? DC : CP, form.targetVariant);
+        render();
+      };
+      Array.prototype.forEach.call(host.querySelectorAll('[data-usepair]'), function (btn) {
+        btn.onclick = function () {
+          var i = Number(btn.getAttribute('data-usepair')), r = lastInfer && lastInfer[i];
+          if (!r) return;
+          form.mother = r.aUID; form.father = r.bUID; form.mode = 'forward';
+          app().toast('已填入父母，点开始模拟可做理论 vs 实测对照');
+          render();
+        };
+      });
+    }
     var sv = document.getElementById('saveLineage');
     if (sv) sv.onclick = saveRecord;
     Array.prototype.forEach.call(host.querySelectorAll('[data-lact]'), function (btn) {
@@ -2906,12 +3261,25 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       var raw = lastResult && lastResult.sample[i];
       if (raw) window.HarborDog.drawDog(cv.getContext('2d'), raw, { x: 55, y: 97, s: 110 / 240, pose: 'sit' });
     });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-adopt]'), function (btn) {
+      btn.onclick = function () {
+        var i = Number(btn.getAttribute('data-adopt'));
+        var raw = lastResult && lastResult.sample[i];
+        if (!raw || !window.HarborAdopt) return;
+        var a = state().byId[form.mother], b = state().byId[form.father];
+        var res = window.HarborAdopt.adopt(raw, a, b);
+        if (res.ok) app().toast('已领养，可到星港小队入驻');
+        else app().toast(res.msg);
+        render();
+      };
+    });
   }
 
   window.HarborLab = {
     render: render,
     makeOffspring: makeOffspring,
     simulate: simulate,
+    inferParents: inferParents,
     records: function () { return records; }
   };
   if (app()) app().addRefreshHook(function () {
@@ -2956,7 +3324,16 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     ctx.textAlign = 'center'; text(ctx, s, x, y, size, color, weight); ctx.textAlign = 'left';
   }
 
-  async function draw(list) {
+  var META_DEFAULT = {
+    heading: '喵汪星港',
+    subline: '我的造物图鉴 · ' + stamp(),
+    statline: null,
+    filename: null,
+    rarity: true
+  };
+
+  async function drawWith(list, meta) {
+    meta = meta || META_DEFAULT;
     canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
@@ -2964,14 +3341,17 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
 
     ctx.fillStyle = '#ef8ba6'; roundRect(ctx, 56, 54, 74, 74, 22); ctx.fill();
     center(ctx, '港', 93, 106, 40, '#fff', 700);
-    text(ctx, '喵汪星港', 150, 94, 44, '#3d3436', 700);
-    text(ctx, '我的造物图鉴 · ' + stamp(), 152, 132, 22, '#8a7d80', 400);
+    text(ctx, meta.heading, 150, 94, 44, '#3d3436', 700);
+    text(ctx, meta.subline, 152, 132, 22, '#8a7d80', 400);
 
     var app = window.HarborApp, st = app.state;
-    var cats = st.animals.filter(function (a) { return a.side === 'cat'; }).length;
-    var unlocked = st.catalogue.filter(function (e) { return st.counts[e.key]; }).length;
-    text(ctx, '喵星 ' + cats + '  ·  汪星 ' + (st.animals.length - cats) + '  ·  图鉴 ' + unlocked + '/' + st.catalogue.length,
-      56, 190, 24, '#8a7d80', 500);
+    var statline = meta.statline;
+    if (!statline) {
+      var cats = st.animals.filter(function (a) { return a.side === 'cat'; }).length;
+      var unlocked = st.catalogue.filter(function (e) { return st.counts[e.key]; }).length;
+      statline = '喵星 ' + cats + '  ·  汪星 ' + (st.animals.length - cats) + '  ·  图鉴 ' + unlocked + '/' + st.catalogue.length;
+    }
+    text(ctx, statline, 56, 190, 24, '#8a7d80', 500);
 
     var x0 = 56, y0 = 226, cw = 304, ch = 500, gx = 24, gy = 22;
     for (var i = 0; i < 6; i++) {
@@ -2993,10 +3373,12 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
       var base = y + cw + 14;
       center(ctx, a.name, x + cw / 2, base + 28, 30, '#3d3436', 700);
       center(ctx, a.breedName, x + cw / 2, base + 62, 21, '#8a7d80', 400);
-      var rar = st.rarity[a.key] || '常见';
-      ctx.fillStyle = rar === '珍稀' ? '#ffe9ee' : rar === '少见' ? '#fff0df' : '#edf2ef';
-      roundRect(ctx, x + cw / 2 - 62, base + 84, 124, 38, 19); ctx.fill();
-      center(ctx, rar, x + cw / 2, base + 110, 20, rar === '珍稀' ? '#c75476' : rar === '少见' ? '#b57a2a' : '#68806f', 500);
+      if (meta.rarity !== false) {
+        var rar = st.rarity[a.key] || '常见';
+        ctx.fillStyle = rar === '珍稀' ? '#ffe9ee' : rar === '少见' ? '#fff0df' : '#edf2ef';
+        roundRect(ctx, x + cw / 2 - 62, base + 84, 124, 38, 19); ctx.fill();
+        center(ctx, rar, x + cw / 2, base + 110, 20, rar === '珍稀' ? '#c75476' : rar === '少见' ? '#b57a2a' : '#68806f', 500);
+      }
     }
 
     ctx.fillStyle = '#3d3436'; ctx.fillRect(56, 1272, 968, 2);
@@ -3006,12 +3388,14 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     return canvas;
   }
 
+  var currentMeta = META_DEFAULT;
+
   function showPreview() {
     var mask = document.createElement('div');
     mask.className = 'mask'; mask.id = 'cardMask';
     var wrap = document.createElement('div');
     wrap.className = 'dlg card-dlg';
-    wrap.innerHTML = '<button class="close" id="closeCard">×</button><h3>分享卡片</h3><div class="card-preview"></div>' +
+    wrap.innerHTML = '<button class="close" id="closeCard">×</button><h3>' + (currentMeta.previewTitle || '分享卡片') + '</h3><div class="card-preview"></div>' +
       '<button class="btn" id="downloadCard">下载 PNG</button>';
     mask.appendChild(wrap);
     document.body.appendChild(mask);
@@ -3026,7 +3410,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     canvas.toBlob(function (blob) {
       if (!blob) { window.HarborApp.toast('导出失败'); return; }
       var url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = '喵汪星港-图鉴-' + stamp() + '.png';
+      a.href = url; a.download = currentMeta.filename || ('喵汪星港-图鉴-' + stamp() + '.png');
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
     }, 'image/png');
@@ -3035,11 +3419,39 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   async function generate() {
     if (generating) return;
     generating = true;
+    currentMeta = META_DEFAULT;
     try {
-      await draw(window.HarborApp.selectedAnimals());
+      await drawWith(window.HarborApp.selectedAnimals(), currentMeta);
       showPreview();
     } catch (e) {
       window.HarborApp.toast('卡片生成失败：' + e.message);
+      console.error(e);
+    } finally { generating = false; }
+  }
+
+  // 小队海报：当前预设上阵成员（最多 6），队名与统计替换默认图鉴信息
+  async function generateTeam() {
+    if (generating) return;
+    var app = window.HarborApp;
+    var uids = (window.HarborRoster && window.HarborRoster.activeUIDs) ? window.HarborRoster.activeUIDs() : [];
+    var list = uids.map(function (uid) { return app.findAnimal(uid); }).filter(Boolean).slice(0, 6);
+    if (!list.length) { app.toast('先让至少一只动物上阵'); return; }
+    var teamName = (window.HarborRoster && window.HarborRoster.currentName) ? window.HarborRoster.currentName() : '星港小队';
+    var cats = list.filter(function (a) { return a.side === 'cat'; }).length;
+    currentMeta = {
+      heading: teamName,
+      subline: '星港小队 · ' + stamp(),
+      statline: '上阵 ' + list.length + '/6  ·  喵 ' + cats + '  ·  汪 ' + (list.length - cats),
+      filename: '喵汪星港-小队-' + teamName + '-' + stamp() + '.png',
+      previewTitle: '小队海报',
+      rarity: false
+    };
+    generating = true;
+    try {
+      await drawWith(list, currentMeta);
+      showPreview();
+    } catch (e) {
+      app.toast('海报生成失败：' + e.message);
       console.error(e);
     } finally { generating = false; }
   }
@@ -3052,6 +3464,7 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   window.HarborCard = {
     bind: bind,
     generate: generate,
+    generateTeam: generateTeam,
     exportBlob: function () {
       return new Promise(function (resolve) {
         if (!canvas) resolve(null); else canvas.toBlob(resolve, 'image/png');
