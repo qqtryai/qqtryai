@@ -1338,6 +1338,24 @@ html,body{height:100%;overflow:hidden!important}
   .dlg.mid .dlg-checks{gap:5px;margin-top:7px}
   .dlg.mid .dlg-check{padding:6px 8px;font-size:11.6px}
 }
+
+/* ===== v15：全部小狗弹窗 PC 侧一屏显示（2 行 × 4 列 + 收紧纵向留白，手机侧不变） ===== */
+@media (min-width:641px){
+  .dlg.all-dogs{padding:14px 22px}
+  .dlg.all-dogs h3{margin-bottom:4px}
+  .dlg.all-dogs .lead{margin-bottom:8px}
+  .dlg.all-dogs .search-row{margin-bottom:6px}
+  .dlg.all-dogs .all-grid{gap:6px}
+  .dlg.all-dogs .pager{margin-top:8px}
+  .dlg.all-dogs .dlg-foot{margin-top:8px}
+}
+@media (min-width:641px) and (max-height:700px){
+  .dlg.all-dogs{padding:10px 22px}
+  .dlg.all-dogs .lead{display:none}
+  .dlg.all-dogs .search-row{margin-bottom:5px}
+  .dlg.all-dogs .pager{margin-top:6px}
+  .dlg.all-dogs .dlg-foot{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -5097,8 +5115,8 @@ function renderAllDogs(){
     if(st.filter==='sick' && !c.sick) return false;
     return true;
   });
-  // 手机侧每页 9 只（3×3），配合缩小后的卡片保证一屏放下；桌面仍为 12 只
-  const per = isNarrowScreen() ? 9 : 12, pages = Math.max(1, Math.ceil(list.length/per));
+  // 手机侧每页 9 只（3×3）保证一屏放下；桌面每页 8 只（2 行 × 4 列），避免 3 行把翻页与关闭按钮顶到滚动区外
+  const per = isNarrowScreen() ? 9 : 8, pages = Math.max(1, Math.ceil(list.length/per));
   st.page = clamp(st.page||0, 0, pages-1);
   const shown = list.slice(st.page*per, st.page*per+per);
   const babies = S.dogs.filter(c=>c.isBaby).length, sicks = S.dogs.filter(c=>c.sick).length;
@@ -5132,7 +5150,7 @@ function renderAllDogs(){
     <div class="all-grid">${shown.length?shown.map(cell).join(''):`<div class="empty-box" style="grid-column:1/-1">${emptyTxt}</div>`}</div>
     <div class="pager">${pages>1?`<button class="btn ghost small" data-all-page="-2" ${st.page<=0?'disabled':''}>« 首页</button><button class="btn ghost small" data-all-page="-1" ${st.page<=0?'disabled':''}>‹ 上一页</button><span class="pg-info">${st.page+1} / ${pages}</span><button class="btn ghost small" data-all-page="1" ${st.page>=pages-1?'disabled':''}>下一页 ›</button><button class="btn ghost small" data-all-page="2" ${st.page>=pages-1?'disabled':''}>末页 »</button>`:''}</div>
     <div class="dlg-foot">${S.dogs.length<DOG_MAX?`<button class="btn soft" data-all-new="1" title="花 80 积分币领养一只新小狗">＋ 领养新小狗</button>`:''}<button class="btn ghost" data-close="1">关闭</button></div>`;
-  openModal('all', html, 'wide');
+  openModal('all', html, 'wide all-dogs');
   focusSearchInput('allSearch', UI.allFocus==='allSearch'); UI.allFocus = null;
 }
 function switchRoom(id){
