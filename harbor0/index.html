@@ -55,6 +55,8 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background
 .pick{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font-size:15px;line-height:24px;cursor:pointer;box-shadow:var(--shadow)}
 .entry.picked .pick{background:var(--dog);color:#fff}
 .share-bar{position:sticky;bottom:0;z-index:5;margin:14px auto 0;max-width:1148px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 -4px 18px rgba(120,80,70,.1);font-size:13px}
+.share-bar[hidden]{display:none}
+main[hidden]{display:none}
 .share-bar button{border:0;border-radius:10px;background:var(--ink);color:#fff;padding:9px 18px;font:500 13px inherit;cursor:pointer}
 .share-bar button:disabled{opacity:.4;cursor:default}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(61,52,54,.92);color:#fff;border-radius:999px;padding:8px 16px;font-size:12px;z-index:20}
@@ -87,7 +89,77 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background
 .card-dlg{max-width:520px}
 .card-preview{margin:10px 0;max-height:60vh;overflow:auto;background:var(--soft);border-radius:12px}
 .card-preview canvas{display:block;width:100%;height:auto}
-@media(max-width:640px){.app{padding:14px 12px 24px}.brand h1{font-size:19px}.grid2{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.panel{padding:12px}.q{width:100%;min-width:0}.share-bar{border-radius:12px;padding:8px 10px}.rc-status{margin-left:0;width:100%}}
+/* 第二层：主导航 / 星港小队 / 繁育实验室 */
+.mainnav{display:flex;gap:8px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.mainnav button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);padding:9px 16px;font:600 13px inherit;cursor:pointer;margin-bottom:-1px}
+.mainnav button.on{color:var(--ink);border-bottom-color:var(--cat)}
+.mainnav button[data-view="lab"].on{border-bottom-color:var(--dog)}
+.roster-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.roster-head h2{margin:0 0 4px;font-size:18px}
+.roster-head .dim{margin:0}
+.roster-name-edit{display:flex;gap:6px;align-items:center}
+.roster-name-edit .q{min-width:0;width:160px}
+.roster-enlist{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted)}
+.roster-enlist select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:12px inherit;color:var(--ink);background:#fff;max-width:280px;outline:none}
+.linkish{text-decoration:none;color:var(--muted)}
+.subhead{font-size:14px;margin:18px 0 10px}
+.subhead small{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
+.roster-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.roster-slot{position:relative;border:1px dashed var(--line);border-radius:12px;padding:8px;min-height:150px}
+.roster-slot.filled{border-style:solid;background:var(--soft)}
+.slot-num{position:absolute;top:6px;left:8px;font-size:11px;color:var(--muted);font-weight:700}
+.slot-empty{display:grid;place-items:center;height:100%;min-height:130px;color:#cdbdb6;font-size:12px}
+.roster-avatar{width:64px;height:64px;margin:6px auto 4px;display:grid;place-items:center;overflow:hidden}
+.roster-avatar svg{width:100%;height:100%}
+.roster-avatar canvas{width:100%;height:100%}
+.roster-avatar.invalid{background:#f6f0eb;border-radius:12px;font-size:24px;color:#cdbdb6}
+.roster-meta{text-align:center;min-width:0}
+.roster-meta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-meta span{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-tag{display:inline-block;margin-top:3px;border-radius:999px;padding:1px 7px;font-size:10px}
+.side-tag.cat{background:#ffe9ee;color:#c75476}.side-tag.dog{background:#fff0df;color:#b57a2a}
+.roster-ops{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font:11px inherit;color:var(--muted);cursor:pointer}
+.mini:disabled{opacity:.35;cursor:default}
+.mini.danger,.danger-text{color:#c75476}
+.roster-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.roster-bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.roster-bench .roster-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.tip{margin-top:16px;font-size:11px;line-height:1.6}
+.lab-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px;margin:14px 0}
+.lab-form label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.lab-form select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:12px inherit;color:var(--ink);background:#fff;max-width:240px;outline:none}
+.lab-form .cross{color:var(--muted);font-size:16px}
+.lab-metrics{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.lab-metrics>div{background:var(--soft);border-radius:10px;padding:8px 12px;min-width:120px}
+.lab-metrics span{display:block;font-size:11px;color:var(--muted)}
+.lab-metrics b{font-size:14px}
+.lab-note{font-size:11px;color:#b57a2a;background:#fff7e6;border:1px solid #f2d9a8;border-radius:8px;padding:8px 10px}
+.dist{margin:10px 0}
+.dist-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11px}
+.dist-name{width:150px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.dist-bar{flex:1;background:#f6f0eb;border-radius:6px;height:12px;overflow:hidden}
+.dist-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cat),var(--dog))}
+.dist-val{width:100px;flex:none;text-align:right;color:var(--muted)}
+.lab-samples{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.lab-sample{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;width:110px;text-align:center;font-size:11px;color:var(--muted)}
+.lab-sample-art{width:90px;height:90px;margin:0 auto;display:grid;place-items:center;overflow:hidden}
+.lab-sample-art svg{width:100%;height:100%}.lab-sample-art canvas{width:100%;height:100%}
+.lineage-list{margin-top:8px}
+.lineage-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12px}
+.lineage-main b{display:block;font-size:13px}
+.lineage-main span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.lineage-ops{display:flex;gap:6px;margin-top:6px}
+.lineage-detail{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+@media(max-width:640px){.app{padding:14px 12px 24px}.brand h1{font-size:19px}.grid2{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.panel{padding:12px}.q{width:100%;min-width:0}.share-bar{border-radius:12px;padding:8px 10px}.rc-status{margin-left:0;width:100%}
+.mainnav button{flex:1;padding:9px 4px;font-size:12px}
+.roster-slots,.roster-bench{grid-template-columns:repeat(2,1fr)}
+.roster-enlist select{max-width:100%;width:100%}
+.roster-name-edit .q{width:120px}
+.lab-form label{width:100%}.lab-form select{max-width:100%;flex:1}
+.dist-name{width:96px}.dist-val{width:64px}
+.lab-samples{gap:6px}.lab-sample{width:calc(33% - 4px)}
+.lab-sample-art{width:100%;height:auto;aspect-ratio:1/1}}
 </style>
 </head>
 <body>
@@ -99,7 +171,14 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background
     </div>
     <div class="stats" id="stats"></div>
   </header>
+  <nav class="mainnav" id="mainnav">
+    <button data-view="book" class="on">图鉴</button>
+    <button data-view="roster">星港小队</button>
+    <button data-view="lab">繁育实验室</button>
+  </nav>
   <main id="view"></main>
+  <main id="rosterView" hidden></main>
+  <main id="labView" hidden></main>
   <footer class="foot">喵汪星港 · 本地存档读取，不上传任何数据</footer>
 </div>
 <script>/* 猫渲染器：从 cat0_script.js 提取的纯函数，IIFE 隔离 */
@@ -1887,10 +1966,12 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
   var S = {
     animals: [], byId: {}, counts: {}, catalogue: [],
     selected: [], side: 'all', status: 'all', q: '', badSave: false, force: false,
-    sources: { cat: 'none', dog: 'none' }
+    sources: { cat: 'none', dog: 'none' }, view: 'book'
   };
   var lastSnapshot = null;
   var refreshTimer = null;
+  var refreshHooks = [];
+  var currentView = 'book';
   var REFRESH_OPTIONS = [30000, 60000, 600000, 1800000];
   function readRefreshPref() {
     try {
@@ -2168,7 +2249,8 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     S.sources = { cat: 'none', dog: 'none' };
     normalize();
     renderStats();
-    renderGrid();
+    if (currentView === 'book') renderGrid();
+    refreshHooks.forEach(function (fn) { try { fn(currentView); } catch (e) { console.error(e); } });
     var old = document.getElementById('saveWarn');
     if (old) old.remove();
     if (S.badSave) {
@@ -2195,7 +2277,30 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     return ms === 30000 ? '30 秒' : ms === 60000 ? '1 分钟' : ms === 600000 ? '10 分钟' : ms === 1800000 ? '30 分钟' : Math.round(ms / 1000) + ' 秒';
   }
 
+  function switchView(name) {
+    if (['book', 'roster', 'lab'].indexOf(name) < 0) name = 'book';
+    currentView = name;
+    S.view = name;
+    var nav = document.getElementById('mainnav');
+    if (nav) Array.prototype.forEach.call(nav.querySelectorAll('[data-view]'), function (b) {
+      b.className = b.getAttribute('data-view') === name ? 'on' : '';
+    });
+    ['book', 'roster', 'lab'].forEach(function (v) {
+      var el = document.getElementById(v === 'book' ? 'view' : v + 'View');
+      if (el) el.hidden = v !== name;
+    });
+    var bar = document.getElementById('shareBar');
+    if (bar) bar.hidden = name !== 'book';
+    if (name === 'book') renderGrid();
+    else if (name === 'roster' && window.HarborRoster) window.HarborRoster.render();
+    else if (name === 'lab' && window.HarborLab) window.HarborLab.render();
+  }
+
   function init() {
+    var nav = document.getElementById('mainnav');
+    if (nav) Array.prototype.forEach.call(nav.querySelectorAll('[data-view]'), function (b) {
+      b.onclick = function () { switchView(b.getAttribute('data-view')); };
+    });
     var foot = document.querySelector('.foot');
     foot.insertAdjacentHTML('afterend', '<div class="share-bar" id="shareBar"></div>');
     if (location.protocol === 'file:' && /Firefox/i.test(navigator.userAgent)) {
@@ -2250,9 +2355,569 @@ window.HarborDog={drawDog:drawDog,drawDogHeadIcon:drawDogHeadIcon,BREEDS:BREEDS,
     },
     refresh: renderGrid,
     toast: toast,
-    gameURL: gameURL
+    gameURL: gameURL,
+    addRefreshHook: function (fn) { if (typeof fn === 'function') refreshHooks.push(fn); },
+    switchView: switchView,
+    renderAnimal: artHTML,
+    paintAnimals: paintDogs,
+    // 小队上阵名单（uid 数组），供分享卡片“用小队填充”
+    selectedTeam: function () {
+      if (!window.HarborRoster) return [];
+      return window.HarborRoster.activeUIDs().filter(function (uid) { return !!S.byId[uid]; });
+    },
+    findAnimal: function (uid) { return S.byId[uid] || null; }
   };
   init();
+})();
+</script>
+<script>/* 喵汪星港：角色入驻与编排（星港小队）。只读游戏存档，不改两款游戏的 key。 */
+(function () {
+  'use strict';
+  var KEY = 'harbor0_roster_v1';
+  var MAX_ACTIVE = 6;
+  var data = load();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function empty() { return { v: 1, name: '星港小队', maxActive: MAX_ACTIVE, members: [] }; }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!d || !Array.isArray(d.members)) return empty();
+      return {
+        v: 1, name: d.name || '星港小队', maxActive: MAX_ACTIVE,
+        members: d.members.filter(function (m) { return m && typeof m.uid === 'string'; }).map(function (m) {
+          return { uid: m.uid, status: m.status === 'active' ? 'active' : 'bench' };
+        })
+      };
+    } catch (e) { return empty(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function app() { return window.HarborApp; }
+  function state() { return app().state; }
+  function activeCount() {
+    return data.members.filter(function (m) { return m.status === 'active'; }).length;
+  }
+  function activeUIDs() {
+    return data.members.filter(function (m) { return m.status === 'active'; }).map(function (m) { return m.uid; });
+  }
+  function findMember(uid) {
+    for (var i = 0; i < data.members.length; i++) if (data.members[i].uid === uid) return data.members[i];
+    return null;
+  }
+  function memberLabel(uid) {
+    var a = state().byId[uid];
+    if (a) return a.name + ' · ' + a.breedName + ' · ' + (a.side === 'cat' ? '喵星' : '汪星');
+    return '(原存档已删除) ' + uid;
+  }
+
+  function enlist(uid) {
+    if (findMember(uid)) { app().toast('这位已经在队里了'); return; }
+    data.members.push({ uid: uid, status: 'bench' });
+    save(); render(); app().toast('已入驻，当前在待命区');
+  }
+  function remove(uid) {
+    data.members = data.members.filter(function (m) { return m.uid !== uid; });
+    save(); render();
+  }
+  function toggleStatus(uid) {
+    var m = findMember(uid);
+    if (!m) return;
+    if (m.status === 'bench' && activeCount() >= MAX_ACTIVE) {
+      app().toast('上阵已满（' + MAX_ACTIVE + ' 只），先让一位待命'); return;
+    }
+    m.status = m.status === 'active' ? 'bench' : 'active';
+    save(); render();
+  }
+  function move(uid, dir) {
+    var actives = data.members.filter(function (m) { return m.status === 'active'; });
+    var i = -1;
+    for (var k = 0; k < actives.length; k++) if (actives[k].uid === uid) i = k;
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= actives.length) return;
+    var tmp = actives[i]; actives[i] = actives[j]; actives[j] = tmp;
+    // 写回原数组：用 active 序列重新占位，bench 保持相对顺序
+    var out = [], ai = 0;
+    data.members.forEach(function (m) {
+      if (m.status === 'active') out.push(actives[ai++]);
+      else out.push(m);
+    });
+    data.members = out; save(); render();
+  }
+  function clearInvalid() {
+    var removed = 0;
+    data.members = data.members.filter(function (m) {
+      if (!state().byId[m.uid]) { removed++; return false; }
+      return true;
+    });
+    save(); render(); app().toast('已移除 ' + removed + ' 位失效成员');
+  }
+
+  function artFor(uid) {
+    var a = state().byId[uid];
+    if (!a) return '<div class="roster-avatar invalid">?</div>';
+    return '<div class="roster-avatar">' + app().renderAnimal(a, true) + '</div>';
+  }
+  function memberRow(m, idx, lastIdx) {
+    var a = state().byId[m.uid];
+    var invalid = !a;
+    var side = invalid ? '' : '<span class="side-tag ' + a.side + '">' + (a.side === 'cat' ? '喵' : '汪') + '</span>';
+    var orderBtns = m.status === 'active'
+      ? '<button class="mini" data-act="up" data-uid="' + esc(m.uid) + '" title="前移"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="mini" data-act="down" data-uid="' + esc(m.uid) + '" title="后移"' + (idx === lastIdx ? ' disabled' : '') + '>↓</button>'
+      : '';
+    return '<div class="roster-item' + (invalid ? ' invalid' : '') + '">' +
+      artFor(m.uid) +
+      '<div class="roster-meta"><b>' + esc(invalid ? '原存档已删除' : a.name) + '</b>' +
+      '<span>' + (invalid ? esc(m.uid) : esc(a.breedName + ' · ' + a.variantName)) + '</span>' + side + '</div>' +
+      '<div class="roster-ops">' + orderBtns +
+      (invalid ? '' : '<button class="mini" data-act="status" data-uid="' + esc(m.uid) + '">' + (m.status === 'active' ? '待命' : '上阵') + '</button>') +
+      '<button class="mini danger" data-act="remove" data-uid="' + esc(m.uid) + '">移除</button></div>' +
+      '</div>';
+  }
+
+  function render() {
+    var host = document.getElementById('rosterView');
+    if (!host) return;
+    var actives = data.members.filter(function (m) { return m.status === 'active'; });
+    var benches = data.members.filter(function (m) { return m.status === 'bench'; });
+    var invalid = data.members.filter(function (m) { return !state().byId[m.uid]; }).length;
+    var animals = state().animals;
+    var candidates = animals.filter(function (a) { return !findMember(a.side + '|' + a.id); });
+
+    var html = '<section class="panel roster">' +
+      '<div class="roster-head"><div><h2>' + esc(data.name) + '</h2>' +
+      '<p class="dim">上阵 ' + actives.length + '/' + MAX_ACTIVE + ' · 待命 ' + benches.length + ' · 共 ' + data.members.length + ' 位' +
+      (invalid ? ' · <span class="danger-text">' + invalid + ' 位失效</span>' : '') + '</p></div>' +
+      '<div class="roster-name-edit"><input id="rosterName" class="q" value="' + esc(data.name) + '" maxlength="24" placeholder="小队名称"><button class="ghost" id="renameRoster">改名</button></div></div>' +
+
+      '<div class="roster-enlist"><label>从星港动物入驻 <select id="enlistSel"' + (candidates.length ? '' : ' disabled') + '>' +
+      (candidates.length ? candidates.map(function (a) {
+        return '<option value="' + esc(a.side + '|' + a.id) + '">' + esc(memberLabel(a.side + '|' + a.id)) + '</option>';
+      }).join('') : '<option value="">暂无可入驻动物</option>') +
+      '</select></label><button class="ghost" id="enlistBtn"' + (candidates.length ? '' : ' disabled') + '>入驻</button>' +
+      '<a class="ghost linkish" href="' + app().gameURL('cat') + '">去喵星</a>' +
+      '<a class="ghost linkish" href="' + app().gameURL('dog') + '">去汪星</a></div>' +
+
+      '<h3 class="subhead">上阵阵容 <small>顺序即出场顺序，可用 ↑ 调整</small></h3>' +
+      '<div class="roster-slots">';
+    for (var i = 0; i < MAX_ACTIVE; i++) {
+      var m = actives[i];
+      html += '<div class="roster-slot' + (m ? ' filled' : '') + '">' +
+        (m ? '<div class="slot-num">' + (i + 1) + '</div>' + memberRow(m, i, actives.length - 1) : '<div class="slot-empty">空位 ' + (i + 1) + '</div>') +
+        '</div>';
+    }
+    html += '</div>' +
+      '<div class="roster-actions">' +
+      '<button class="ghost" id="fillFromCatalogue">用已收录填满上阵</button>' +
+      '<button class="ghost" id="clearActive">全部待命</button>' +
+      (invalid ? '<button class="ghost danger-text" id="clearInvalid">移除失效成员</button>' : '') +
+      '</div>' +
+      '<h3 class="subhead">待命区 <small>' + benches.length + ' 位</small></h3>' +
+      '<div class="roster-bench">' + (benches.length ? benches.map(function (m) { return memberRow(m, -1); }).join('') : '<p class="dim">暂无待命成员。</p>') + '</div>' +
+      '<p class="dim tip">小队只存在本机浏览器，不会写回喵星/汪星存档；换浏览器或换打开方式需重新编排。</p>' +
+      '</section>';
+    host.innerHTML = html;
+
+    var nameInput = document.getElementById('rosterName');
+    document.getElementById('renameRoster').onclick = function () {
+      var v = nameInput.value.trim();
+      if (!v) { app().toast('名称不能为空'); return; }
+      data.name = v; save(); render();
+    };
+    var sel = document.getElementById('enlistSel');
+    document.getElementById('enlistBtn').onclick = function () { if (sel.value) enlist(sel.value); };
+    document.getElementById('fillFromCatalogue').onclick = fillFromCatalogue;
+    document.getElementById('clearActive').onclick = function () {
+      data.members.forEach(function (m) { m.status = 'bench'; }); save(); render();
+    };
+    var ci = document.getElementById('clearInvalid');
+    if (ci) ci.onclick = clearInvalid;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-act]'), function (b) {
+      b.onclick = function () {
+        var uid = b.getAttribute('data-uid'), act = b.getAttribute('data-act');
+        if (act === 'status') toggleStatus(uid);
+        else if (act === 'remove') remove(uid);
+        else if (act === 'up') move(uid, -1);
+        else if (act === 'down') move(uid, 1);
+      };
+    });
+    // 狗用 canvas 渲染，innerHTML 后统一补画
+    app().paintAnimals(host);
+  }
+
+  function fillFromCatalogue() {
+    var filled = activeCount();
+    var pool = data.members.filter(function (m) {
+      return m.status === 'bench' && !!state().byId[m.uid];
+    });
+    for (var i = 0; i < pool.length && filled < MAX_ACTIVE; i++, filled++) pool[i].status = 'active';
+    if (filled === activeCount() && pool.length === 0) app().toast('待命区没有可上阵成员');
+    save(); render();
+  }
+
+  window.HarborRoster = {
+    render: render,
+    activeUIDs: activeUIDs,
+    data: function () { return data; }
+  };
+  if (app()) app().addRefreshHook(function () { if (app().switchView && document.getElementById('rosterView') && !document.getElementById('rosterView').hidden) render(); });
+})();
+</script>
+<script>/* 喵汪星港：繁育实验室。严格复刻两款游戏的遗传规则，跨物种为星港假设模拟。
+   只读游戏存档，结果/谱系存 harbor0_lineage_v1，不写回 meow/wang。 */
+(function () {
+  'use strict';
+  var KEY = 'harbor0_lineage_v1';
+  var MAX_RECORDS = 30;
+  var catMeta = window.HarborCat || {}, dogMeta = window.HarborDog || {};
+  var CB = catMeta.BREEDS || [], CP = catMeta.PAWS || [], CE = catMeta.EYES || [], CEc = catMeta.EYE_COLORS || [], CPer = catMeta.PERSONS || [];
+  var DB = dogMeta.BREEDS || [], DC = dogMeta.COATS || [], DE = dogMeta.EARS || [], DEc = dogMeta.EYE_COLORS || [], DPer = dogMeta.PERSONALITIES || [];
+
+  var form = { mother: '', father: '', n: 1000 };
+  var lastResult = null;
+  var records = load();
+
+  /* ---------- 工具 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(list, rng) { return list[Math.floor(rng() * list.length)]; }
+  function idOf(list, fallback) { return list.length ? list[0].id : (fallback || ''); }
+  function nameOf(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+    return id;
+  }
+  function app() { return window.HarborApp; }
+  function state() { return app() ? app().state : { animals: [] }; }
+
+  /* ---------- 遗传引擎（步骤 2） ---------- */
+  function baseCat() {
+    return {
+      breed: idOf(CB, 'british'), paws: idOf(CP, 'socks'), eye: idOf(CE, 'round'),
+      eyeColor: idOf(CEc, 'amber'), personality: idOf(CPer, 'lively'),
+      gender: 'female', mixed: null, isBaby: false, care: 0
+    };
+  }
+  function baseDog() {
+    return {
+      breed: idOf(DB, 'golden'), coat: idOf(DC, 'natural'), ear: idOf(DE, 'floppy'),
+      eye: idOf(DE, 'round'), eyeColor: idOf(DEc, 'dark'), personality: idOf(DPer, 'friendly'),
+      gender: 'female', mixed: null, isBaby: false, bond: 0
+    };
+  }
+  function fill(raw, side) {
+    if (side === 'cat') {
+      var b = baseCat();
+      Object.keys(b).forEach(function (k) { if (raw[k] == null) raw[k] = b[k]; });
+    } else {
+      var d = baseDog();
+      Object.keys(d).forEach(function (k) { if (raw[k] == null) raw[k] = d[k]; });
+    }
+    raw.side = side;
+    raw.id = 'lab-' + Math.floor(Math.random() * 1e9) + '-' + Math.floor(Math.random() * 1e6);
+    raw.name = '模拟后代';
+    raw.gender = raw.gender === 'male' ? 'male' : 'female';
+    raw.motherId = null; raw.fatherId = null;
+    return raw;
+  }
+
+  /* 生一只后代，返回 {raw, side, breed, variant, mixed, mutantCoat} */
+  function makeOffspring(a, b, rng) {
+    rng = rng || Math.random;
+    var side, raw, mutantCoat = false, mixed = null;
+    var aCat = a.side === 'cat', bCat = b.side === 'cat';
+
+    if (aCat && bCat) {
+      // 猫 × 猫：完全复刻 makeKidCat
+      side = 'cat';
+      var mom = a, dad = b;
+      var breed = rng() < 0.5 ? mom.raw.breed : dad.raw.breed;
+      mixed = mom.raw.breed !== dad.raw.breed ? [mom.raw.breed, dad.raw.breed] : null;
+      raw = fill({
+        breed: breed, mixed: mixed,
+        eye: pick([mom.raw.eye || 'round', dad.raw.eye || 'round'], rng),
+        eyeColor: rng() < 0.5 ? (mom.raw.eyeColor || 'amber') : (dad.raw.eyeColor || 'amber'),
+        paws: rng() < 0.5 ? (mom.raw.paws || 'socks') : (dad.raw.paws || 'socks'),
+        personality: pick(CPer.length ? CPer.map(function (p) { return p.id; }) : ['lively'], rng),
+        gender: rng() < 0.5 ? 'male' : 'female'
+      }, 'cat');
+    } else if (!aCat && !bCat) {
+      // 狗 × 狗：完全复刻 makeKidDog，coat 三选一含突变
+      side = 'dog';
+      var momD = a, dadD = b;
+      var breedD = pick([momD.raw.breed || 'golden', dadD.raw.breed || 'golden'], rng);
+      mixed = momD.raw.breed !== dadD.raw.breed ? [momD.raw.breed, dadD.raw.breed] : null;
+      var thirdCoat = idOf(DC, 'natural');
+      // 复刻 pick(COATS).id：从全部毛色里随机取一个作为突变源
+      if (DC.length) thirdCoat = DC[Math.floor(rng() * DC.length)].id;
+      var coatOptions = [momD.raw.coat || 'natural', dadD.raw.coat || 'natural', thirdCoat];
+      var coat = pick(coatOptions, rng);
+      mutantCoat = (coat === thirdCoat && thirdCoat !== coatOptions[0] && thirdCoat !== coatOptions[1]);
+      raw = fill({
+        breed: breedD, coat: coat, mixed: mixed,
+        ear: pick([momD.raw.ear || 'floppy', dadD.raw.ear || 'floppy'], rng),
+        eye: pick([momD.raw.eye || 'round', dadD.raw.eye || 'round'], rng),
+        eyeColor: pick([momD.raw.eyeColor || 'dark', dadD.raw.eyeColor || 'dark'], rng),
+        personality: pick(DPer.length ? DPer.map(function (p) { return p.id; }) : ['friendly'], rng),
+        gender: rng() < 0.5 ? 'male' : 'female'
+      }, 'dog');
+    } else {
+      // 跨物种：星港假设模拟。后代物种 50/50，外观取同物种方，异种品种只进 mixed
+      var catParent = aCat ? a : b, dogParent = aCat ? b : a;
+      side = rng() < 0.5 ? 'cat' : 'dog';
+      if (side === 'cat') {
+        mixed = [catParent.raw.breed || 'british', dogParent.raw.breed || 'golden'];
+        raw = fill({
+          breed: catParent.raw.breed || 'british', mixed: mixed,
+          eye: catParent.raw.eye || 'round', eyeColor: catParent.raw.eyeColor || 'amber',
+          paws: catParent.raw.paws || 'socks',
+          personality: pick(CPer.length ? CPer.map(function (p) { return p.id; }) : ['lively'], rng),
+          gender: rng() < 0.5 ? 'male' : 'female'
+        }, 'cat');
+      } else {
+        mixed = [catParent.raw.breed || 'british', dogParent.raw.breed || 'golden'];
+        var thirdCoat = DC.length ? DC[Math.floor(rng() * DC.length)].id : 'natural';
+        var dcoat = rng() < 1 / 3 ? thirdCoat : (dogParent.raw.coat || 'natural');
+        mutantCoat = (dcoat === thirdCoat && thirdCoat !== (dogParent.raw.coat || 'natural'));
+        raw = fill({
+          breed: dogParent.raw.breed || 'golden', coat: dcoat, mixed: mixed,
+          ear: dogParent.raw.ear || 'floppy', eye: dogParent.raw.eye || 'round',
+          eyeColor: dogParent.raw.eyeColor || 'dark',
+          personality: pick(DPer.length ? DPer.map(function (p) { return p.id; }) : ['friendly'], rng),
+          gender: rng() < 0.5 ? 'male' : 'female'
+        }, 'dog');
+      }
+    }
+    var variant = side === 'cat' ? raw.paws : raw.coat;
+    return { raw: raw, side: side, breed: raw.breed, variant: variant, mixed: !!mixed, mutantCoat: mutantCoat };
+  }
+
+  function simulate(a, b, n, seed) {
+    var rng = typeof seed === 'number' ? mulberry32(seed) : Math.random;
+    n = Math.max(1, Math.min(5000, Number(n) || 1000));
+    var counts = {}, sideSplit = { cat: 0, dog: 0 }, mixed = 0, mutant = 0, samples = [];
+    for (var i = 0; i < n; i++) {
+      var kid = makeOffspring(a, b, rng);
+      sideSplit[kid.side]++;
+      if (kid.mixed) mixed++;
+      if (kid.mutantCoat) mutant++;
+      var key = kid.side + '|' + kid.breed + '|' + kid.variant;
+      if (!counts[key]) counts[key] = { key: key, side: kid.side, breed: kid.breed, variant: kid.variant, count: 0 };
+      counts[key].count++;
+      if (i < 3) samples.push(kid.raw);
+    }
+    var dist = Object.keys(counts).map(function (k) {
+      var c = counts[k];
+      c.breedName = nameOf(c.side === 'cat' ? CB : DB, c.breed);
+      c.variantName = nameOf(c.side === 'cat' ? CP : DC, c.variant);
+      c.pct = c.count / n;
+      return c;
+    }).sort(function (x, y) { return y.count - x.count; });
+    return {
+      n: n, sideSplit: sideSplit, dist: dist,
+      mixedRate: mixed / n, mutantCoatRate: mutant / n, sample: samples,
+      mother: { uid: a.side + '|' + a.id, name: a.name, side: a.side, breed: a.raw.breed, variant: a.side === 'cat' ? a.raw.paws : a.raw.coat },
+      father: { uid: b.side + '|' + b.id, name: b.name, side: b.side, breed: b.raw.breed, variant: b.side === 'cat' ? b.raw.paws : b.raw.coat }
+    };
+  }
+
+  /* ---------- 谱系（步骤 3） ---------- */
+  function emptyRec() { return { v: 1, records: [] }; }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!d || !Array.isArray(d.records)) return emptyRec();
+      return { v: 1, records: d.records.slice(0, MAX_RECORDS) };
+    } catch (e) { return emptyRec(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(records)); } catch (e) {}
+  }
+  function saveRecord() {
+    if (!lastResult) { app().toast('先跑一次模拟'); return; }
+    var r = lastResult;
+    records.records.unshift({
+      id: 'lin' + Date.now(), ts: Date.now(),
+      mother: r.mother, father: r.father, n: r.n, sideSplit: r.sideSplit,
+      dist: r.dist.slice(0, 12), mixedRate: r.mixedRate, mutantCoatRate: r.mutantCoatRate,
+      sample: r.sample.map(function (raw) {
+        return { side: raw.side, breed: raw.breed, paws: raw.paws, coat: raw.coat,
+          eye: raw.eye, eyeColor: raw.eyeColor, ear: raw.ear, personality: raw.personality,
+          mixed: raw.mixed };
+      })
+    });
+    if (records.records.length > MAX_RECORDS) records.records.length = MAX_RECORDS;
+    save(); render(); app().toast('谱系已保存');
+  }
+  function delRecord(id) {
+    records.records = records.records.filter(function (r) { return r.id !== id; });
+    save(); render();
+  }
+
+  /* ---------- UI（步骤 3） ---------- */
+  function animalOptions(sel) {
+    var list = state().animals;
+    if (!list.length) return '<option value="">暂无动物</option>';
+    return list.map(function (a) {
+      var v = a.side + '|' + a.id;
+      return '<option value="' + esc(v) + '"' + (sel === v ? ' selected' : '') + '>' +
+        esc(a.name + ' · ' + a.breedName + ' · ' + (a.side === 'cat' ? '喵' : '汪')) + '</option>';
+    }).join('');
+  }
+  function pct(x) { return (x * 100).toFixed(1) + '%'; }
+
+  function resultHTML() {
+    if (!lastResult) return '';
+    var r = lastResult;
+    var cross = r.mother.side !== r.father.side;
+    var shown = r.dist.slice(0, 12), rest = r.dist.slice(12);
+    var max = shown.length ? shown[0].count : 1;
+    var bars = shown.map(function (c) {
+      return '<div class="dist-row"><span class="dist-name">' + esc(c.breedName + ' · ' + c.variantName) + '</span>' +
+        '<span class="dist-bar"><i style="width:' + (c.count / max * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="dist-val">' + c.count + ' · ' + pct(c.pct) + '</span></div>';
+    }).join('');
+    if (rest.length) bars += '<p class="dim">其余 ' + rest.length + ' 种组合共 ' + rest.reduce(function (s, c) { return s + c.count; }, 0) + ' 只</p>';
+    return '<div class="lab-result">' +
+      '<h3 class="subhead">模拟结果 <small>' + r.n + ' 次' + (cross ? ' · 跨物种假设模拟' : '') + '</small></h3>' +
+      '<div class="lab-metrics">' +
+        '<div><span>后代物种</span><b>喵 ' + r.sideSplit.cat + ' · 汪 ' + r.sideSplit.dog + '</b></div>' +
+        '<div><span>混血比例</span><b>' + pct(r.mixedRate) + '</b></div>' +
+        '<div><span>毛色突变</span><b>' + pct(r.mutantCoatRate) + '</b></div>' +
+      '</div>' +
+      (cross ? '<p class="lab-note">跨物种配对游戏本体不会发生，此处为星港基于外观规则的假设模拟。</p>' : '') +
+      '<div class="dist">' + bars + '</div>' +
+      '<h3 class="subhead">样本后代 <small>真实外观渲染</small></h3>' +
+      '<div class="lab-samples" id="labSamples">' + r.sample.map(function (raw, i) {
+        return '<div class="lab-sample" data-i="' + i + '"><div class="lab-sample-art">' +
+          (raw.side === 'cat' ? window.HarborCat.renderCat(raw) : '<canvas class="dogart" width="110" height="110" data-sample="' + i + '"></canvas>') +
+          '</div><span>' + esc(nameOf(raw.side === 'cat' ? CB : DB, raw.breed)) + (raw.mixed ? ' · 混血' : '') + '</span></div>';
+      }).join('') + '</div>' +
+      '<button class="ghost" id="saveLineage">保存为谱系记录</button>' +
+      '</div>';
+  }
+
+  function lineageHTML() {
+    if (!records.records.length) return '';
+    return '<h3 class="subhead">谱系记录 <small>' + records.records.length + '/' + MAX_RECORDS + '</small></h3>' +
+      '<div class="lineage-list">' + records.records.map(function (r) {
+        var top = r.dist[0];
+        return '<div class="lineage-item" data-id="' + esc(r.id) + '">' +
+          '<div class="lineage-main"><b>' + esc(r.mother.name) + ' × ' + esc(r.father.name) + '</b>' +
+          '<span>' + new Date(r.ts).toLocaleString('zh-CN') + ' · ' + r.n + ' 次 · 最可能 ' +
+          esc(top ? top.breedName + ' · ' + top.variantName + ' ' + pct(top.pct) : '—') + '</span></div>' +
+          '<div class="lineage-ops"><button class="mini" data-lact="view" data-id="' + esc(r.id) + '">查看</button>' +
+          '<button class="mini danger" data-lact="del" data-id="' + esc(r.id) + '">删除</button></div>' +
+          '<div class="lineage-detail" hidden></div></div>';
+      }).join('') + '</div>';
+  }
+
+  function renderRecordDetail(host, r) {
+    var bars = r.dist.map(function (c) {
+      return '<div class="dist-row"><span class="dist-name">' + esc(c.breedName + ' · ' + c.variantName) + '</span>' +
+        '<span class="dist-bar"><i style="width:' + (c.count / (r.dist[0] ? r.dist[0].count : 1) * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="dist-val">' + pct(c.pct) + '</span></div>';
+    }).join('');
+    host.innerHTML = '<p class="dim">喵 ' + r.sideSplit.cat + ' · 汪 ' + r.sideSplit.dog + ' · 混血 ' + pct(r.mixedRate) + '</p><div class="dist">' + bars + '</div>';
+  }
+
+  function ensureDefaults() {
+    var list = state().animals;
+    if (!list.length) return;
+    if (!state().byId[form.mother]) {
+      var c = list.filter(function (a) { return a.side === 'cat'; })[0];
+      form.mother = (c || list[0]).side + '|' + (c || list[0]).id;
+    }
+    if (!state().byId[form.father]) {
+      var d = list.filter(function (a) { return a.side === 'dog' && (a.side + '|' + a.id) !== form.mother; })[0] ||
+              list.filter(function (a) { return (a.side + '|' + a.id) !== form.mother; })[0];
+      if (d) form.father = d.side + '|' + d.id;
+    }
+  }
+
+  function render() {
+    var host = document.getElementById('labView');
+    if (!host) return;
+    ensureDefaults();
+    var hasAnimals = state().animals.length > 0;
+    host.innerHTML = '<section class="panel lab">' +
+      '<h2>繁育实验室</h2>' +
+      '<p class="dim">按两款游戏的真实遗传规则预测后代外观。猫的 eye 取父母之一、爪色各 50%；狗的毛色有 1/3 来自第三方突变。</p>' +
+      '<div class="lab-form">' +
+        '<label>母方 <select id="labMom"' + (hasAnimals ? '' : ' disabled') + '>' + animalOptions(form.mother) + '</select></label>' +
+        '<span class="cross">×</span>' +
+        '<label>父方 <select id="labDad"' + (hasAnimals ? '' : ' disabled') + '>' + animalOptions(form.father) + '</select></label>' +
+        '<label>次数 <select id="labN">' + [100, 500, 1000, 5000].map(function (n) {
+          return '<option value="' + n + '"' + (form.n === n ? ' selected' : '') + '>' + n + '</option>';
+        }).join('') + '</select></label>' +
+        '<button class="ghost" id="labRun"' + (hasAnimals ? '' : ' disabled') + '>开始模拟</button>' +
+      '</div>' +
+      (hasAnimals ? '' : '<p class="warn">先在喵星/汪星创造动物，回到星港即可在此配对。</p>') +
+      '<div id="labResultHolder">' + resultHTML() + '</div>' +
+      lineageHTML() +
+      '</section>';
+
+    var momSel = document.getElementById('labMom'), dadSel = document.getElementById('labDad'), nSel = document.getElementById('labN');
+    momSel.onchange = function () { form.mother = momSel.value; };
+    dadSel.onchange = function () { form.father = dadSel.value; };
+    nSel.onchange = function () { form.n = Number(nSel.value); };
+    document.getElementById('labRun').onclick = function () {
+      var a = state().byId[form.mother], b = state().byId[form.father];
+      if (!a || !b) { app().toast('请先选择父母双方'); return; }
+      if (form.mother === form.father) { app().toast('父母不能是同一只'); return; }
+      lastResult = simulate(a, b, form.n);
+      render();
+    };
+    var sv = document.getElementById('saveLineage');
+    if (sv) sv.onclick = saveRecord;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-lact]'), function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-id'), act = btn.getAttribute('data-lact');
+        if (act === 'del') { delRecord(id); return; }
+        var item = btn.closest('.lineage-item');
+        var detail = item.querySelector('.lineage-detail');
+        var r = null;
+        records.records.forEach(function (x) { if (x.id === id) r = x; });
+        if (!r) return;
+        if (detail.hidden) { renderRecordDetail(detail, r); detail.hidden = false; }
+        else { detail.hidden = true; detail.innerHTML = ''; }
+      };
+    });
+    // 样本后代不在游戏存档里，paintDogs 按 dogid 找不到，这里直接按 data-sample 索引画
+    Array.prototype.forEach.call(host.querySelectorAll('canvas[data-sample]'), function (cv) {
+      var i = Number(cv.getAttribute('data-sample'));
+      var raw = lastResult && lastResult.sample[i];
+      if (raw) window.HarborDog.drawDog(cv.getContext('2d'), raw, { x: 55, y: 97, s: 110 / 240, pose: 'sit' });
+    });
+  }
+
+  window.HarborLab = {
+    render: render,
+    makeOffspring: makeOffspring,
+    simulate: simulate,
+    records: function () { return records; }
+  };
+  if (app()) app().addRefreshHook(function () {
+    var host = document.getElementById('labView');
+    if (host && !host.hidden) render();
+  });
 })();
 </script>
 <script>/* 喵汪星港：分享卡片（1080×1350 PNG） */
