@@ -3945,7 +3945,7 @@ function actionLabelOf(c){
 function ownItems(){ return curRoom()?.items || []; }
 
 /* ---------- 日夜更替：所有房间共用同一个加速时钟，由 CSS 变量 --night / --dusk 驱动画面 ---------- */
-const DAY_CYCLE_MS = 300000; // 5 分钟一昼夜，方便看到变化
+const DAY_CYCLE_MS = 8 * 60 * 1000; // 8 分钟一昼夜（与喵星窗外昼夜 DN_DUR=480s 一致）
 function dayPhase(){
   const raw = ((Date.now() % DAY_CYCLE_MS) + DAY_CYCLE_MS) % DAY_CYCLE_MS;
   const p = raw / DAY_CYCLE_MS;
@@ -5805,6 +5805,8 @@ function autoPoolFor(r){
   const pool = ['run','jump','run','jump','idle'];
   const items = r.items || [];
   for(const a of ACTIONS){ if(a.need && a.auto && items.includes(a.need)) pool.push(a.id, a.id); }
+  /* 自动模式下尿垫/地板脏了，会有狗狗主动去收拾干净（否则一直脏着，生病概率会一直停在脏垫子的 0.9%） */
+  if(r.padDirty || (r.mess && r.mess.length)) pool.push('cleanPad','cleanPad','cleanPad','cleanPad');
   return pool;
 }
 function maybeSickDog(c){
@@ -5821,6 +5823,23 @@ function maybeSickDog(c){
     return true;
   }
   return false;
+}
+/* 挂机兜底：生病后撑过 3 次完整日夜交替（DAY_CYCLE_MS=8 分钟一昼夜 → 24 分钟）还没人管，
+   会靠自己的抵抗力慢慢好起来，不会永远卡在「单身+生病」。早诊断+喂药仍然更好：当场痊愈，还加 3 点亲密度。 */
+const SICK_SELF_HEAL_MS = 3 * DAY_CYCLE_MS;
+function sickSelfHeal(now){
+  let changed = false;
+  for(const c of S.dogs){
+    if(!c.sick) continue;
+    const rm = S.rooms.find(r=>r.id===c.room);
+    if(rm && rm.clinic) continue;            // 康复小站由 cureClinicCats 立刻治好
+    if(!c.sickAt) c.sickAt = now;
+    if(now - c.sickAt < SICK_SELF_HEAL_MS) continue;
+    c.sick = null; c.sickKnown = false; c.sickAt = 0;
+    toast(`🌿 ${c.name||'小狗'} 自己慢慢好起来了（早诊断喂药会好得更快）`, 2800);
+    changed = true;
+  }
+  return changed;
 }
 function babyClingyRoom(c, rm){
   if(!c.isBaby || !rm) return false;
@@ -5921,6 +5940,7 @@ function tick(){
   if(!S.done) return;
   const now = Date.now(); let changed = false;
   if(growUpCheck()) changed = true;
+  if(sickSelfHeal(now)) changed = true;
   if(loveTick(now)) changed = true;
   if(cureClinicCats()>0) changed = true;
   let ended = false;
